@@ -16,6 +16,8 @@ services:
       TZ: America/Argentina/Buenos_Aires
       # Optional: public URL used in the M3U/XMLTV exports.
       PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-}
+      # Set to 0 to leave YouTube-only channels out of the M3U/Jellyfin.
+      YOUTUBE_HLS: ${YOUTUBE_HLS:-1}
     volumes:
       # Catalog, EPG and health-check data live on the host so a sync in one
       # container is immediately visible to the web container.

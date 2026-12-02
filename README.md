@@ -33,9 +33,11 @@ Jellyfin, Kodi o TiviMate.
   - `/api/status` — resultado del último health-check
   - `/api/epg` — guía completa (`data/epg.json`)
   - `/api/epg/:channelId` — programación de un canal
-  - `/playlist.m3u` — lista IPTV para Jellyfin, TiviMate, Kodi, etc.
+  - `/playlist.m3u` — lista IPTV para Jellyfin, TiviMate, Kodi, etc.; incluye
+    los vivos oficiales de YouTube
   - `/epg.xml` — guía en formato XMLTV
-  - `/live/:channelId/stream.m3u8` — stream HLS estable por canal
+  - `/live/:channelId/stream.m3u8` — stream HLS estable por canal; también
+    resuelve los vivos oficiales de YouTube y los reenvía como HLS
   - `/proxy` — proxy de playlists y segmentos HLS (CORS, `Referer`, reescritura de URIs)
 - **Datos:** `data/catalog.json` y `data/epg.json`, generados por los scripts de sync
 
@@ -61,8 +63,10 @@ pnpm start            # sirve dist/ y la API en http://localhost:8787
 ```
 
 Variables de entorno: `PORT` (default `8787`), `PUBLIC_BASE_URL` (URL pública
-usada en la M3U/XMLTV), `EPG_URLS` (URLs XMLTV extra separadas por coma) y
-`EPG_DISABLE_MITV=1` para no usar mi.tv.
+usada en la M3U/XMLTV), `EPG_URLS` (URLs XMLTV extra separadas por coma),
+`EPG_DISABLE_MITV=1` para no usar mi.tv y `YOUTUBE_HLS=0` para no extraer los
+vivos de YouTube (en ese caso los canales que sólo tienen YouTube quedan fuera
+de la M3U).
 
 ## Guía de programación (EPG)
 
@@ -154,6 +158,10 @@ de Jellyfin.
    mapeo automático debería cubrir la mayoría.
 6. En la Android TV abrí Jellyfin → **Live TV**.
 
+Si agregaste canales o cambiaste la configuración de YouTube, refrescá el tuner
+M3U en Jellyfin (o volvé a guardar la configuración) para que vuelva a leer la
+lista.
+
 Notas para Docker:
 
 - Usá la IP LAN del host, no `localhost`: dentro del contenedor de Jellyfin,
@@ -177,9 +185,13 @@ Notas para Docker:
 
 Limitaciones:
 
-- La M3U incluye solo canales con fuente HLS. Los canales que únicamente tienen
-  YouTube no se pueden ver como Live TV en Jellyfin; seguí usando la web para
-  esos casos.
+- La M3U incluye los canales con HLS propio y también los que sólo tienen un
+  vivo oficial de YouTube. Para estos últimos, Canales extrae el HLS del vivo y
+  lo proxea; Jellyfin no necesita el embed. Sólo funcionan mientras el canal esté
+  transmitiendo en vivo.
+- La extracción de YouTube depende de la API interna de YouTube. Si cambia, los
+  canales de YouTube pueden dejar de verse hasta actualizar el resolver. Con
+  `YOUTUBE_HLS=0` se desactiva y esos canales quedan fuera de la M3U.
 - La guía cubre los canales con datos en `data/epg.json`. En Jellyfin los demás
   se ven igual, pero sin programación.
 - Jellyfin puede transcodificar los HLS. Si el equipo es modesto, probá Direct
@@ -251,8 +263,10 @@ estado. Se puede programar con cron:
 - **Fútbol premium:** la Liga Profesional y las copas internacionales se ven por
   DSports, TNT Sports y ESPN Premium, que requieren suscripción.
 - **DRM:** no se intenta evadir DRM.
-- **YouTube:** si un canal deshabilita el embed, queda el enlace "Abrir en el sitio
-  oficial".
+- **YouTube:** en la web se usa el embed oficial; si el canal lo deshabilita,
+  queda el enlace "Abrir en el sitio oficial". En Jellyfin se usa el HLS extraído
+  del vivo, que puede fallar si YouTube cambia su API o si el canal no está
+  transmitiendo.
 - **Proxy:** pensado para uso personal/local. Si lo exponés a internet, agregá
   autenticación y rate limiting.
 
@@ -262,3 +276,7 @@ El código es solo un reproductor. No aloja ni redistribuye contenido: enlaza
 señales oficiales y streams públicos listados por iptv-org. Las fuentes públicas
 pueden ser de terceros; verificá los términos de uso de cada canal antes de hacer
 un despliegue público.
+
+La extracción del HLS de YouTube evita su reproductor oficial y puede contravenir
+los Términos de Servicio de YouTube. Está pensada para uso personal/local; si vas
+a hacer un despliegue público, revisá primero las condiciones de cada plataforma.

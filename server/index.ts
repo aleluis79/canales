@@ -5,6 +5,7 @@ import { serveStatic } from '@hono/node-server/serve-static'
 import { Hono, type Context } from 'hono'
 import { cors } from 'hono/cors'
 import { categoryLabel, OFFICIAL_SOURCES } from '../shared/official-sources'
+import { resolveYouTubeLive, youtubeHlsEnabled } from './youtube-live'
 import type {
   CatalogEntry,
   Channel,
@@ -231,8 +232,12 @@ function publicBaseUrl(c: Context): string {
   return `${forwardedProto || url.protocol.replace(':', '')}://${forwardedHost || c.req.header('host') || url.host}`
 }
 
-function hlsSources(channel: Channel): PlaybackSource[] {
-  return channel.sources.filter((source) => source.kind === 'hls' && Boolean(source.url))
+function hasPlayableSource(channel: Channel): boolean {
+  return channel.sources.some((source) =>
+    source.kind === 'hls'
+      ? Boolean(source.url)
+      : Boolean(source.channelId) && youtubeHlsEnabled(),
+  )
 }
 
 function m3uAttribute(value: string): string {
@@ -350,9 +355,10 @@ app.get('/playlist.m3u', (c) => {
   let channelNumber = 1
 
   for (const channel of channels) {
-    // Jellyfin and other IPTV players cannot play YouTube embeds, so the
-    // playlist only exposes channels with an HLS source.
-    if (hlsSources(channel).length === 0) continue
+    // YouTube-only channels are exposed through `/live/:id/stream.m3u8`, which
+    // resolves the live HLS manifest and proxies it. With `YOUTUBE_HLS=0` they
+    // are left out because IPTV players cannot play YouTube embeds.
+    if (!hasPlayableSource(channel)) continue
 
     const group = channel.categories[0] ? categoryLabel(channel.categories[0]) : 'General'
     const logo = channel.logo ? ` tvg-logo="${m3uAttribute(channel.logo)}"` : ''
@@ -427,35 +433,61 @@ app.get('/live/:channelId/stream.m3u8', async (c) => {
 
   if (!channel) return c.text('Canal no encontrado', 404)
 
-  const sources = hlsSources(channel)
-  if (sources.length === 0) {
-    return c.text('El canal no tiene una fuente HLS reproducible', 404)
+  if (channel.sources.length === 0) {
+    return c.text('El canal no tiene una fuente reproducible', 404)
   }
 
   let lastError = ''
 
-  for (const source of sources) {
+  // Sources are ordered with the official ones first, so a curated YouTube
+  // live wins over a public restream and a public HLS is the fallback.
+  for (const source of channel.sources) {
     try {
-      const playlist = await fetchHlsPlaylist(source)
+      let manifestUrl: string | undefined
+
+      if (source.kind === 'hls') {
+        manifestUrl = source.url
+      } else if (source.kind === 'youtube' && source.channelId) {
+        if (!youtubeHlsEnabled()) {
+          lastError = `${source.label}: YouTube HLS deshabilitado con YOUTUBE_HLS=0`
+          continue
+        }
+
+        const live = await resolveYouTubeLive(source.channelId)
+        if (!live) {
+          lastError = `${source.label}: sin transmisión en vivo`
+          continue
+        }
+
+        manifestUrl = live.manifestUrl
+      }
+
+      if (!manifestUrl) continue
+
+      const referrer =
+        source.kind === 'youtube' ? 'https://www.youtube.com/' : source.referrer
+      const headers: ProxyHeaders = referrer ? { referrer } : {}
+      if (source.userAgent) headers.userAgent = source.userAgent
+
+      const playlist = await fetchHlsPlaylist({
+        kind: 'hls',
+        label: source.label,
+        url: manifestUrl,
+        ...headers,
+      })
       if (!playlist) {
         lastError = `${source.label}: la fuente no devolvió una playlist HLS`
         continue
       }
 
-      return new Response(
-        rewritePlaylist(playlist.body, playlist.baseUrl, {
-          referrer: source.referrer,
-          userAgent: source.userAgent,
-        }),
-        {
-          status: 200,
-          headers: {
-            'content-type': 'application/vnd.apple.mpegurl; charset=utf-8',
-            'access-control-allow-origin': '*',
-            'cache-control': 'no-store',
-          },
+      return new Response(rewritePlaylist(playlist.body, playlist.baseUrl, headers), {
+        status: 200,
+        headers: {
+          'content-type': 'application/vnd.apple.mpegurl; charset=utf-8',
+          'access-control-allow-origin': '*',
+          'cache-control': 'no-store',
         },
-      )
+      })
     } catch (error) {
       lastError = error instanceof Error ? error.message : 'Error desconocido'
     }
@@ -556,5 +588,8 @@ if (process.env.NODE_ENV === 'production' && existsSync(path.join(ROOT, 'dist'))
 }
 
 serve({ fetch: app.fetch, port: PORT }, (info) => {
-  console.log(`API en http://localhost:${info.port} · ${channels.length} canales cargados`)
+  const youtube = youtubeHlsEnabled() ? 'YouTube HLS activo' : 'YouTube HLS deshabilitado'
+  console.log(
+    `API en http://localhost:${info.port} · ${channels.length} canales cargados · ${youtube}`,
+  )
 })
