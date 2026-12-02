@@ -2,9 +2,9 @@ import { existsSync, readFileSync, statSync } from 'node:fs'
 import path from 'node:path'
 import { serve } from '@hono/node-server'
 import { serveStatic } from '@hono/node-server/serve-static'
-import { Hono } from 'hono'
+import { Hono, type Context } from 'hono'
 import { cors } from 'hono/cors'
-import { OFFICIAL_SOURCES } from '../shared/official-sources'
+import { categoryLabel, OFFICIAL_SOURCES } from '../shared/official-sources'
 import type {
   CatalogEntry,
   Channel,
@@ -59,6 +59,8 @@ const channels: Channel[] = catalog.channels.map((entry) => {
   }
 })
 
+const channelsById = new Map(channels.map((channel) => [channel.id, channel]))
+
 function loadStatus(): StatusFile {
   const file = path.join(DATA_DIR, 'status.json')
   if (!existsSync(file)) return { updatedAt: '', results: {} }
@@ -110,11 +112,19 @@ function isPrivateHost(hostname: string): boolean {
   )
 }
 
-function proxyUrl(absoluteUrl: string): string {
-  return `/proxy?url=${encodeURIComponent(absoluteUrl)}`
+function proxyUrl(absoluteUrl: string, headers: ProxyHeaders = {}): string {
+  const params = new URLSearchParams({ url: absoluteUrl })
+  if (headers.referrer) params.set('ref', headers.referrer)
+  if (headers.userAgent) params.set('ua', headers.userAgent)
+  return `/proxy?${params.toString()}`
 }
 
-function rewritePlaylist(body: string, baseUrl: URL): string {
+interface ProxyHeaders {
+  referrer?: string
+  userAgent?: string
+}
+
+function rewritePlaylist(body: string, baseUrl: URL, headers: ProxyHeaders = {}): string {
   return body
     .split(/\r?\n/)
     .map((line) => {
@@ -124,7 +134,7 @@ function rewritePlaylist(body: string, baseUrl: URL): string {
       if (trimmed.startsWith('#')) {
         return line.replace(/URI="([^"]+)"/g, (_whole, uri: string) => {
           try {
-            return `URI="${proxyUrl(new URL(uri, baseUrl).toString())}"`
+            return `URI="${proxyUrl(new URL(uri, baseUrl).toString(), headers)}"`
           } catch {
             return _whole
           }
@@ -132,12 +142,89 @@ function rewritePlaylist(body: string, baseUrl: URL): string {
       }
 
       try {
-        return proxyUrl(new URL(trimmed, baseUrl).toString())
+        return proxyUrl(new URL(trimmed, baseUrl).toString(), headers)
       } catch {
         return line
       }
     })
     .join('\n')
+}
+
+function publicBaseUrl(c: Context): string {
+  const configured = process.env.PUBLIC_BASE_URL?.trim()
+  if (configured) return configured.replace(/\/+$/, '')
+
+  const url = new URL(c.req.url)
+  const forwardedProto = c.req.header('x-forwarded-proto')?.split(',')[0]?.trim()
+  const forwardedHost = c.req.header('x-forwarded-host')?.split(',')[0]?.trim()
+  return `${forwardedProto || url.protocol.replace(':', '')}://${forwardedHost || c.req.header('host') || url.host}`
+}
+
+function hlsSources(channel: Channel): PlaybackSource[] {
+  return channel.sources.filter((source) => source.kind === 'hls' && Boolean(source.url))
+}
+
+function m3uAttribute(value: string): string {
+  return value.replace(/"/g, "'").replace(/[\r\n]+/g, ' ').trim()
+}
+
+function m3uText(value: string): string {
+  return value.replace(/[\r\n]+/g, ' ').trim()
+}
+
+function xmlEscape(value: string): string {
+  return value
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;')
+}
+
+function xmltvDate(iso: string): string {
+  const date = new Date(iso)
+  const pad = (value: number) => String(value).padStart(2, '0')
+  return (
+    `${date.getUTCFullYear()}${pad(date.getUTCMonth() + 1)}${pad(date.getUTCDate())}` +
+    `${pad(date.getUTCHours())}${pad(date.getUTCMinutes())}${pad(date.getUTCSeconds())} +0000`
+  )
+}
+
+async function fetchHlsPlaylist(
+  source: PlaybackSource,
+  timeoutMs = 15_000,
+): Promise<{ body: string; baseUrl: URL } | null> {
+  if (!source.url) return null
+
+  const originalUrl = new URL(source.url)
+  if (originalUrl.protocol !== 'http:' && originalUrl.protocol !== 'https:') return null
+  if (isPrivateHost(originalUrl.hostname)) return null
+
+  const res = await fetch(originalUrl, {
+    redirect: 'follow',
+    headers: {
+      'user-agent': source.userAgent || UA,
+      referer: source.referrer ?? `${originalUrl.origin}/`,
+      accept: '*/*',
+    },
+    signal: AbortSignal.timeout(timeoutMs),
+  })
+
+  if (!res.ok) return null
+
+  const contentLength = Number(res.headers.get('content-length') ?? 0)
+  if (contentLength > 5_000_000) return null
+
+  const contentType = res.headers.get('content-type') ?? ''
+  const finalUrl = new URL(res.url || originalUrl.toString())
+  const body = await res.text()
+  const isPlaylist =
+    /mpegurl/i.test(contentType) ||
+    /\.m3u8$/i.test(finalUrl.pathname) ||
+    body.includes('#EXTM3U')
+
+  return isPlaylist ? { body, baseUrl: finalUrl } : null
 }
 
 const app = new Hono()
@@ -184,6 +271,128 @@ app.get('/api/epg/:channelId', (c) => {
   )
 })
 
+app.get('/playlist.m3u', (c) => {
+  const baseUrl = publicBaseUrl(c)
+  const lines = [
+    `#EXTM3U x-tvg-url="${baseUrl}/epg.xml" url-tvg="${baseUrl}/epg.xml"`,
+  ]
+  let channelNumber = 1
+
+  for (const channel of channels) {
+    // Jellyfin and other IPTV players cannot play YouTube embeds, so the
+    // playlist only exposes channels with an HLS source.
+    if (hlsSources(channel).length === 0) continue
+
+    const group = channel.categories[0] ? categoryLabel(channel.categories[0]) : 'General'
+    const logo = channel.logo ? ` tvg-logo="${m3uAttribute(channel.logo)}"` : ''
+    lines.push(
+      `#EXTINF:-1 tvg-id="${m3uAttribute(channel.id)}" tvg-chno="${channelNumber}" tvg-name="${m3uAttribute(channel.name)}"${logo} group-title="${m3uAttribute(group)}",${m3uText(channel.name)}`,
+      `${baseUrl}/live/${encodeURIComponent(channel.id)}/stream.m3u8`,
+    )
+    channelNumber += 1
+  }
+
+  return c.text(`${lines.join('\n')}\n`, 200, {
+    'content-type': 'application/vnd.apple.mpegurl; charset=utf-8',
+    'cache-control': 'public, max-age=60',
+  })
+})
+
+app.get('/epg.xml', (c) => {
+  const epg = loadEpg()
+  const entries = Object.entries(epg.channels).filter(([, programs]) => programs.length > 0)
+
+  const lines = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<!DOCTYPE tv SYSTEM "xmltv.dtd">',
+    '<tv generator-info-name="Canales AR" source-info-name="Canales AR">',
+  ]
+
+  for (const [channelId] of entries) {
+    const channel = channelsById.get(channelId)
+    const name = channel?.name ?? channelId
+    const icon = channel?.logo
+      ? `<icon src="${xmlEscape(channel.logo)}" />`
+      : ''
+    lines.push(
+      `  <channel id="${xmlEscape(channelId)}"><display-name>${xmlEscape(name)}</display-name>${icon}</channel>`,
+    )
+  }
+
+  for (const [channelId, programs] of entries) {
+    for (const program of programs) {
+      const start = Date.parse(program.start)
+      const stop = Date.parse(program.stop)
+      if (!Number.isFinite(start) || !Number.isFinite(stop) || stop <= start) continue
+
+      lines.push(
+        `  <programme start="${xmltvDate(program.start)}" stop="${xmltvDate(program.stop)}" channel="${xmlEscape(channelId)}">`,
+        `    <title lang="es">${xmlEscape(program.title)}</title>`,
+      )
+      if (program.description) {
+        lines.push(`    <desc lang="es">${xmlEscape(program.description)}</desc>`)
+      }
+      if (program.category) {
+        lines.push(`    <category lang="es">${xmlEscape(program.category)}</category>`)
+      }
+      if (program.icon) {
+        lines.push(`    <icon src="${xmlEscape(program.icon)}" />`)
+      }
+      lines.push('  </programme>')
+    }
+  }
+
+  lines.push('</tv>')
+
+  return c.text(`${lines.join('\n')}\n`, 200, {
+    'content-type': 'application/xml; charset=utf-8',
+    'cache-control': 'public, max-age=60',
+  })
+})
+
+app.get('/live/:channelId/stream.m3u8', async (c) => {
+  const channelId = c.req.param('channelId')
+  const channel = channelsById.get(channelId)
+
+  if (!channel) return c.text('Canal no encontrado', 404)
+
+  const sources = hlsSources(channel)
+  if (sources.length === 0) {
+    return c.text('El canal no tiene una fuente HLS reproducible', 404)
+  }
+
+  let lastError = ''
+
+  for (const source of sources) {
+    try {
+      const playlist = await fetchHlsPlaylist(source)
+      if (!playlist) {
+        lastError = `${source.label}: la fuente no devolvió una playlist HLS`
+        continue
+      }
+
+      return new Response(
+        rewritePlaylist(playlist.body, playlist.baseUrl, {
+          referrer: source.referrer,
+          userAgent: source.userAgent,
+        }),
+        {
+          status: 200,
+          headers: {
+            'content-type': 'application/vnd.apple.mpegurl; charset=utf-8',
+            'access-control-allow-origin': '*',
+            'cache-control': 'no-store',
+          },
+        },
+      )
+    } catch (error) {
+      lastError = error instanceof Error ? error.message : 'Error desconocido'
+    }
+  }
+
+  return c.text(`No se pudo reproducir el canal: ${lastError || 'sin respuesta'}`, 502)
+})
+
 app.get('/proxy', async (c) => {
   const target = c.req.query('url')
   if (!target) return c.text('Falta el parámetro url', 400)
@@ -202,8 +411,9 @@ app.get('/proxy', async (c) => {
     return c.text('Host no permitido', 403)
   }
 
-  const referer = c.req.query('ref') ?? `${url.origin}/`
+  const requestedReferer = c.req.query('ref')
   const requestedUa = c.req.query('ua')
+  const referer = requestedReferer ?? `${url.origin}/`
   const userAgent = requestedUa ? requestedUa.replace(/[\r\n]/g, '') : UA
 
   try {
@@ -227,14 +437,20 @@ app.get('/proxy', async (c) => {
 
     if (isPlaylist) {
       const body = await upstream.text()
-      return new Response(rewritePlaylist(body, finalUrl), {
-        status: 200,
-        headers: {
-          'content-type': 'application/vnd.apple.mpegurl',
-          'access-control-allow-origin': '*',
-          'cache-control': 'no-store',
+      return new Response(
+        rewritePlaylist(body, finalUrl, {
+          referrer: requestedReferer,
+          userAgent: requestedUa ? userAgent : undefined,
+        }),
+        {
+          status: 200,
+          headers: {
+            'content-type': 'application/vnd.apple.mpegurl',
+            'access-control-allow-origin': '*',
+            'cache-control': 'no-store',
+          },
         },
-      })
+      )
     }
 
     const headers = new Headers({ 'access-control-allow-origin': '*' })

@@ -14,6 +14,8 @@ services:
       NODE_ENV: production
       PORT: 8787
       TZ: America/Argentina/Buenos_Aires
+      # Optional: public URL used in the M3U/XMLTV exports.
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-}
     volumes:
       # Catalog, EPG and health-check data live on the host so a sync in one
       # container is immediately visible to the web container.

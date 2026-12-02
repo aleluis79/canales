@@ -20,6 +20,8 @@ canales sin ninguna fuente quedan visibles pero deshabilitados. En total, **166 
 
 También incluye una **guía de programación (EPG)** con lo que se está emitiendo y
 lo que viene, en la grilla de canales y en una vista de guía por franjas horarias.
+La guía y los canales se exportan en **M3U + XMLTV** para integrarlos con
+Jellyfin, Kodi o TiviMate.
 
 ## Stack
 
@@ -31,6 +33,9 @@ lo que viene, en la grilla de canales y en una vista de guía por franjas horari
   - `/api/status` — resultado del último health-check
   - `/api/epg` — guía completa (`data/epg.json`)
   - `/api/epg/:channelId` — programación de un canal
+  - `/playlist.m3u` — lista IPTV para Jellyfin, TiviMate, Kodi, etc.
+  - `/epg.xml` — guía en formato XMLTV
+  - `/live/:channelId/stream.m3u8` — stream HLS estable por canal
   - `/proxy` — proxy de playlists y segmentos HLS (CORS, `Referer`, reescritura de URIs)
 - **Datos:** `data/catalog.json` y `data/epg.json`, generados por los scripts de sync
 
@@ -55,8 +60,9 @@ pnpm build
 pnpm start            # sirve dist/ y la API en http://localhost:8787
 ```
 
-Variables de entorno: `PORT` (default `8787`), `EPG_URLS` (URLs XMLTV extra
-separadas por coma) y `EPG_DISABLE_MITV=1` para no usar mi.tv.
+Variables de entorno: `PORT` (default `8787`), `PUBLIC_BASE_URL` (URL pública
+usada en la M3U/XMLTV), `EPG_URLS` (URLs XMLTV extra separadas por coma) y
+`EPG_DISABLE_MITV=1` para no usar mi.tv.
 
 ## Guía de programación (EPG)
 
@@ -86,6 +92,9 @@ Para actualizarla periódicamente:
 La guía se muestra en cada tarjeta de canal ("Ahora" + progreso), en el
 reproductor (programa actual y siguiente) y en el botón **Guía** del encabezado,
 que abre una grilla de 12 horas con filtros y navegación por franjas.
+
+La misma guía se exporta como XMLTV en `/epg.xml`, y la lista de canales como
+M3U en `/playlist.m3u`, para usarla desde Jellyfin, Kodi o TiviMate.
 
 ## Docker
 
@@ -120,6 +129,63 @@ variables en la shell. Compose lee ese archivo automáticamente.
 Si desplegás en un servidor, programá el sync de la EPG con cron del host (igual
 que arriba) o con un servicio one-shot a demanda; la web no necesita reiniciarse
 porque relee `data/epg.json` cuando cambia.
+
+## Jellyfin / Android TV
+
+Canales exporta una lista M3U y una guía XMLTV que Jellyfin consume con su Live TV
+nativo. No hace falta un navegador ni una app extra en la TV: alcanza con la app
+de Jellyfin.
+
+1. Dejá Canales corriendo y averiguá la IP LAN del servidor:
+   ```bash
+   hostname -I
+   ```
+2. En Jellyfin, entrá como administrador a **Dashboard → Live TV**.
+3. En **Tuner Devices**, agregá un **M3U Tuner**:
+   ```
+   http://192.168.1.50:8787/playlist.m3u
+   ```
+4. En **TV Guide Data Providers**, agregá un proveedor **XMLTV**:
+   ```
+   http://192.168.1.50:8787/epg.xml
+   ```
+5. Guardá, esperá el escaneo y abrí **Map Channels** si algún canal no se mapeó
+   solo. Los IDs de la M3U (`tvg-id`) coinciden con los del XMLTV, así que el
+   mapeo automático debería cubrir la mayoría.
+6. En la Android TV abrí Jellyfin → **Live TV**.
+
+Notas para Docker:
+
+- Usá la IP LAN del host, no `localhost`: dentro del contenedor de Jellyfin,
+  `localhost` apunta a Jellyfin mismo.
+- Si Jellyfin no puede alcanzar esa IP, agregá en su compose:
+  ```yaml
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
+  ```
+  y usá `http://host.docker.internal:8787/playlist.m3u` para que Jellyfin
+  descargue la lista. En ese caso fijá `PUBLIC_BASE_URL` con la IP LAN para que
+  los streams también sean alcanzables por la Android TV en Direct Play:
+  ```
+  PUBLIC_BASE_URL=http://192.168.1.50:8787
+  ```
+- Si Canales está detrás de un proxy inverso o usás otro hostname, fijá
+  `PUBLIC_BASE_URL` en `.env`:
+  ```
+  PUBLIC_BASE_URL=https://canales.midominio.com
+  ```
+
+Limitaciones:
+
+- La M3U incluye solo canales con fuente HLS. Los canales que únicamente tienen
+  YouTube no se pueden ver como Live TV en Jellyfin; seguí usando la web para
+  esos casos.
+- La guía cubre los canales con datos en `data/epg.json`. En Jellyfin los demás
+  se ven igual, pero sin programación.
+- Jellyfin puede transcodificar los HLS. Si el equipo es modesto, probá Direct
+  Play y revisá el consumo de CPU.
+- Programá `pnpm sync:epg` cada 6 horas y, en Jellyfin, la tarea **Refresh Guide**
+  con una frecuencia similar.
 
 ## Fuentes oficiales
 
