@@ -1,6 +1,7 @@
 import Hls, { ErrorTypes, Events } from 'hls.js'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { Channel, PlaybackSource, SourceStatus } from '../lib/types'
+import { currentProgram, formatTime, nextProgram } from '../lib/epg'
+import type { Channel, EpgProgram, PlaybackSource, SourceStatus } from '../lib/types'
 import {
   AlertIcon,
   ChevronLeftIcon,
@@ -14,6 +15,8 @@ import {
 interface PlayerOverlayProps {
   channel: Channel
   status?: SourceStatus
+  programs?: EpgProgram[]
+  now: number
   onClose: () => void
   onPrev: () => void
   onNext: () => void
@@ -47,6 +50,8 @@ function externalUrl(source: PlaybackSource | undefined): string | undefined {
 export function PlayerOverlay({
   channel,
   status,
+  programs,
+  now,
   onClose,
   onPrev,
   onNext,
@@ -262,6 +267,8 @@ export function PlayerOverlay({
 
   const external = externalUrl(source)
   const isPublic = (source?.tier ?? 'official') === 'public'
+  const current = currentProgram(programs, now)
+  const next = nextProgram(programs, now)
 
   return (
     <div
@@ -409,15 +416,30 @@ export function PlayerOverlay({
       </div>
 
       <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-white/5 px-4 py-3 text-xs text-zinc-500 sm:px-6">
-        <span>
-          {status
-            ? status.ok
-              ? 'Fuente oficial verificada en línea'
-              : `Estado: ${status.detail ?? 'sin verificar'}`
-            : isPublic
-              ? 'Señal pública de iptv-org'
-              : 'Estado sin verificar'}
-        </span>
+        <div className="min-w-0 flex-1">
+          {current ? (
+            <p className="truncate text-zinc-400">
+              <span className="font-medium text-sky-400">Ahora</span>{' '}
+              <span className="text-zinc-200">{current.title}</span>
+              <span className="text-zinc-600"> · hasta {formatTime(current.stop)}</span>
+            </p>
+          ) : (
+            <span>
+              {status
+                ? status.ok
+                  ? 'Fuente oficial verificada en línea'
+                  : `Estado: ${status.detail ?? 'sin verificar'}`
+                : isPublic
+                  ? 'Señal pública de iptv-org'
+                  : 'Estado sin verificar'}
+            </span>
+          )}
+          {next && (
+            <p className="truncate text-[11px] text-zinc-600">
+              Después: {next.title} · {formatTime(next.start)}
+            </p>
+          )}
+        </div>
         <div className="flex items-center gap-4">
           <span className="hidden sm:inline">
             {isPublic

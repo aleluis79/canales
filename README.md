@@ -18,6 +18,9 @@ Las oficiales siempre tienen prioridad; las públicas se usan como respaldo. Los
 canales sin ninguna fuente quedan visibles pero deshabilitados. En total, **166 de
 221** canales son reproducibles.
 
+También incluye una **guía de programación (EPG)** con lo que se está emitiendo y
+lo que viene, en la grilla de canales y en una vista de guía por franjas horarias.
+
 ## Stack
 
 - **Frontend:** React + TypeScript + Vite + Tailwind CSS
@@ -26,8 +29,10 @@ canales sin ninguna fuente quedan visibles pero deshabilitados. En total, **166 
 - **Backend:** Hono sobre Node
   - `/api/channels` — catálogo + fuentes oficiales y públicas
   - `/api/status` — resultado del último health-check
+  - `/api/epg` — guía completa (`data/epg.json`)
+  - `/api/epg/:channelId` — programación de un canal
   - `/proxy` — proxy de playlists y segmentos HLS (CORS, `Referer`, reescritura de URIs)
-- **Datos:** `data/catalog.json` generado desde la API de iptv-org
+- **Datos:** `data/catalog.json` y `data/epg.json`, generados por los scripts de sync
 
 ## Uso
 
@@ -35,6 +40,7 @@ canales sin ninguna fuente quedan visibles pero deshabilitados. En total, **166 
 pnpm install
 pnpm sync:catalog     # descarga el catálogo y verifica las señales públicas
 pnpm sync:catalog --no-check   # solo descarga, sin verificar (más rápido)
+pnpm sync:epg         # descarga la guía de programación (mi.tv + XMLTV)
 pnpm check:sources    # verifica las 11 fuentes oficiales (opcional)
 pnpm dev              # web en http://localhost:5173 + API en :8787
 ```
@@ -49,7 +55,71 @@ pnpm build
 pnpm start            # sirve dist/ y la API en http://localhost:8787
 ```
 
-Variables de entorno: `PORT` (default `8787`).
+Variables de entorno: `PORT` (default `8787`), `EPG_URLS` (URLs XMLTV extra
+separadas por coma) y `EPG_DISABLE_MITV=1` para no usar mi.tv.
+
+## Guía de programación (EPG)
+
+`pnpm sync:epg` genera `data/epg.json` combinando dos fuentes:
+
+1. **mi.tv** — guía de los canales argentinos de TV abierta y cable (se baja por
+   canal y por día desde `https://mi.tv/ar`).
+2. **XMLTV** — todas las fuentes que [iptv-org](https://github.com/iptv-org/epg)
+   publica para los canales del catálogo (por ejemplo Pluto TV y otras FAST). Se
+   descubren desde la API de iptv-org y se pueden sumar fuentes propias:
+
+   ```bash
+   EPG_URLS="https://ejemplo.com/guia.xml,https://ejemplo.com/otra.xml.gz" pnpm sync:epg
+   ```
+
+El script normaliza los IDs de canal (descarta sufijos como `@SD`), recorta la
+guía a una ventana útil (desde 12 h atrás hasta 60 h adelante) y escribe el
+archivo con los programas ordenados. Si un canal no tiene datos, la UI muestra
+"Sin datos de programación"; el canal se sigue pudiendo reproducir.
+
+Para actualizarla periódicamente:
+
+```cron
+0 */6 * * * cd /ruta/a/canales && pnpm sync:epg
+```
+
+La guía se muestra en cada tarjeta de canal ("Ahora" + progreso), en el
+reproductor (programa actual y siguiente) y en el botón **Guía** del encabezado,
+que abre una grilla de 12 horas con filtros y navegación por franjas.
+
+## Docker
+
+La imagen es multi-stage: compila el frontend con Vite y deja una imagen de
+producción con el servidor Hono y los scripts de sync. `dist/` no hace falta
+tenerlo en el host.
+
+```bash
+docker compose up -d --build          # web + API en http://localhost:8787
+docker compose logs -f canales
+docker compose down
+```
+
+El catálogo, la EPG y el estado se montan desde `./data`, así que los syncs
+hechos en un contenedor se ven al instante en el otro:
+
+```bash
+# generar/actualizar la guía
+docker compose --profile tools run --rm tools sync:epg
+
+# refrescar catálogo o health-check
+docker compose --profile tools run --rm tools sync:catalog --no-check
+docker compose --profile tools run --rm tools check:sources
+```
+
+Para cambiar el puerto, `PORT=9000 docker compose up -d`. La imagen incluye un
+`HEALTHCHECK` contra `/api/health` y el servicio usa `restart: unless-stopped`.
+
+Podés copiar `.env.example` a `.env` para fijar `PORT` y `EPG_URLS` sin exportar
+variables en la shell. Compose lee ese archivo automáticamente.
+
+Si desplegás en un servidor, programá el sync de la EPG con cron del host (igual
+que arriba) o con un servicio one-shot a demanda; la web no necesita reiniciarse
+porque relee `data/epg.json` cuando cambia.
 
 ## Fuentes oficiales
 
@@ -104,6 +174,9 @@ estado. Se puede programar con cron:
 ## Limitaciones conocidas
 
 - **Geobloqueo:** muchas señales solo funcionan desde una IP argentina.
+- **EPG:** la cobertura depende de las guías públicas; puede haber canales sin
+  datos, programas sin descripción o cambios de última hora. Re-corré
+  `pnpm sync:epg` para refrescarla.
 - **Señales públicas:** pueden caerse con el tiempo; re-corré `pnpm sync:catalog`
   para refrescar la lista. Telefe y los canales de cable/plataformas solo tienen
   restreams por IP o DRM, así que quedan deshabilitados.

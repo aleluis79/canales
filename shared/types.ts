@@ -53,3 +53,23 @@ export interface StatusFile {
   updatedAt: string
   results: Record<string, SourceStatus>
 }
+
+export interface EpgProgram {
+  title: string
+  /** ISO timestamp with the start of the programme. */
+  start: string
+  /** ISO timestamp with the end of the programme. */
+  stop: string
+  description?: string
+  category?: string
+  icon?: string
+}
+
+export interface EpgFile {
+  generatedAt: string
+  timezone: string
+  /** Programmes keyed by iptv-org channel id (e.g. `ElTrece.ar`). */
+  channels: Record<string, EpgProgram[]>
+  /** How many programmes each source contributed. */
+  sources?: Record<string, number>
+}

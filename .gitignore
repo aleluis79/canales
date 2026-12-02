@@ -3,3 +3,4 @@ dist
 .env
 *.log
 data/status.json
+data/epg.json

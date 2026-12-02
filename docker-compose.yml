@@ -1,0 +1,52 @@
+name: canales
+
+services:
+  canales:
+    build:
+      context: .
+    image: canales:local
+    container_name: canales
+    restart: unless-stopped
+    init: true
+    ports:
+      - "${PORT:-8787}:8787"
+    environment:
+      NODE_ENV: production
+      PORT: 8787
+      TZ: America/Argentina/Buenos_Aires
+    volumes:
+      # Catalog, EPG and health-check data live on the host so a sync in one
+      # container is immediately visible to the web container.
+      - ./data:/app/data
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:8787/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  # One-off jobs. The profile keeps them out of `docker compose up`.
+  #   docker compose --profile tools run --rm tools sync:epg
+  #   docker compose --profile tools run --rm tools sync:catalog --no-check
+  #   docker compose --profile tools run --rm tools check:sources
+  tools:
+    image: canales:local
+    build:
+      context: .
+    profiles: ["tools"]
+    init: true
+    environment:
+      NODE_ENV: production
+      TZ: America/Argentina/Buenos_Aires
+      EPG_URLS: ${EPG_URLS:-}
+      EPG_DISABLE_MITV: ${EPG_DISABLE_MITV:-0}
+    volumes:
+      - ./data:/app/data
+    entrypoint: ["canales-entrypoint", "pnpm"]
+    command: ["sync:epg"]

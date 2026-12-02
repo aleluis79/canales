@@ -1,6 +1,8 @@
 export type {
   CatalogEntry,
   Channel,
+  EpgFile,
+  EpgProgram,
   PlaybackSource,
   PublicStream,
   SourceKind,

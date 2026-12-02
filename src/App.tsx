@@ -1,9 +1,11 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import { categoryLabel } from '../shared/official-sources'
-import { fetchChannels, fetchStatus, type ChannelsResponse } from './lib/api'
-import type { Channel, StatusFile } from './lib/types'
+import { fetchChannels, fetchEpg, fetchStatus, type ChannelsResponse } from './lib/api'
+import type { Channel, EpgFile, StatusFile } from './lib/types'
+import { useNow } from './lib/useNow'
 import { ChannelCard } from './components/ChannelCard'
-import { SearchIcon, StarIcon, TvIcon } from './components/icons'
+import { GuideOverlay } from './components/GuideOverlay'
+import { CalendarIcon, SearchIcon, StarIcon, TvIcon } from './components/icons'
 
 const PlayerOverlay = lazy(() =>
   import('./components/PlayerOverlay').then((module) => ({ default: module.PlayerOverlay })),
@@ -83,6 +85,7 @@ function Chip({
 export default function App() {
   const [data, setData] = useState<ChannelsResponse | null>(null)
   const [status, setStatus] = useState<StatusFile | null>(null)
+  const [epg, setEpg] = useState<EpgFile | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [query, setQuery] = useState('')
@@ -92,6 +95,8 @@ export default function App() {
   const [onlyFavorites, setOnlyFavorites] = useState(false)
   const [favorites, setFavorites] = useState<string[]>(() => readFavorites())
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [showGuide, setShowGuide] = useState(false)
+  const now = useNow()
 
   const load = useCallback(() => {
     setLoading(true)
@@ -113,6 +118,10 @@ export default function App() {
       if (alive) setStatus(response)
     })
 
+    fetchEpg().then((response) => {
+      if (alive) setEpg(response)
+    })
+
     return () => {
       alive = false
     }
@@ -128,6 +137,7 @@ export default function App() {
   }, [favorites])
 
   const channels = data?.channels ?? []
+  const guides = epg?.channels ?? {}
 
   const categories = useMemo(() => {
     const counts = new Map<string, number>()
@@ -214,10 +224,19 @@ export default function App() {
 
           <button
             type="button"
+            onClick={() => setShowGuide(true)}
+            className="ml-auto flex shrink-0 items-center gap-1.5 rounded-lg border border-sky-400/30 bg-sky-400/10 px-3 py-2 text-xs font-medium text-sky-300 transition hover:bg-sky-400/20 sm:ml-0"
+          >
+            <CalendarIcon className="h-4 w-4" />
+            <span className="hidden sm:inline">Guía</span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => setOnlyFavorites((value) => !value)}
             aria-pressed={onlyFavorites}
             className={[
-              'ml-auto flex shrink-0 items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium transition sm:ml-0',
+              'flex shrink-0 items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium transition',
               onlyFavorites
                 ? 'border-amber-400/40 bg-amber-400/10 text-amber-300'
                 : 'border-white/10 bg-white/[0.04] text-zinc-400 hover:text-zinc-200',
@@ -347,6 +366,8 @@ export default function App() {
                 channel={channel}
                 favorite={favorites.includes(channel.id)}
                 status={status?.results[channel.id]}
+                programs={guides[channel.id]}
+                now={now}
                 onPlay={(item: Channel) => setSelectedId(item.id)}
                 onToggleFavorite={toggleFavorite}
               />
@@ -386,11 +407,28 @@ export default function App() {
             key={selected.id}
             channel={selected}
             status={status?.results[selected.id]}
+            programs={guides[selected.id]}
+            now={now}
             onClose={closePlayer}
             onPrev={prevChannel}
             onNext={nextChannel}
           />
         </Suspense>
+      )}
+
+      {showGuide && (
+        <GuideOverlay
+          channels={playable}
+          guides={guides}
+          now={now}
+          generatedAt={epg?.generatedAt}
+          timezone={epg?.timezone}
+          onClose={() => setShowGuide(false)}
+          onPlay={(channel) => {
+            setShowGuide(false)
+            setSelectedId(channel.id)
+          }}
+        />
       )}
     </div>
   )

@@ -1,11 +1,17 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, statSync } from 'node:fs'
 import path from 'node:path'
 import { serve } from '@hono/node-server'
 import { serveStatic } from '@hono/node-server/serve-static'
 import { Hono } from 'hono'
 import { cors } from 'hono/cors'
 import { OFFICIAL_SOURCES } from '../shared/official-sources'
-import type { CatalogEntry, Channel, PlaybackSource, StatusFile } from '../shared/types'
+import type {
+  CatalogEntry,
+  Channel,
+  EpgFile,
+  PlaybackSource,
+  StatusFile,
+} from '../shared/types'
 
 const ROOT = process.cwd()
 const DATA_DIR = path.join(ROOT, 'data')
@@ -60,6 +66,28 @@ function loadStatus(): StatusFile {
     return JSON.parse(readFileSync(file, 'utf8')) as StatusFile
   } catch {
     return { updatedAt: '', results: {} }
+  }
+}
+
+const EMPTY_EPG: EpgFile = {
+  generatedAt: '',
+  timezone: 'America/Argentina/Buenos_Aires',
+  channels: {},
+}
+
+let epgCache: { mtimeMs: number; data: EpgFile } | null = null
+
+function loadEpg(): EpgFile {
+  const file = path.join(DATA_DIR, 'epg.json')
+  try {
+    const stat = statSync(file)
+    if (epgCache && epgCache.mtimeMs === stat.mtimeMs) return epgCache.data
+
+    const data = JSON.parse(readFileSync(file, 'utf8')) as EpgFile
+    epgCache = { mtimeMs: stat.mtimeMs, data }
+    return data
+  } catch {
+    return EMPTY_EPG
   }
 }
 
@@ -129,6 +157,32 @@ app.get('/api/channels', (c) =>
 )
 
 app.get('/api/status', (c) => c.json(loadStatus()))
+
+app.get('/api/epg', (c) => {
+  const epg = loadEpg()
+  return c.json(epg, 200, { 'cache-control': 'public, max-age=60' })
+})
+
+app.get('/api/epg/:channelId', (c) => {
+  const epg = loadEpg()
+  const channelId = c.req.param('channelId')
+  const programs = epg.channels[channelId] ?? []
+
+  if (programs.length === 0) {
+    return c.json({ error: 'Sin datos de programación para ese canal' }, 404)
+  }
+
+  return c.json(
+    {
+      channelId,
+      generatedAt: epg.generatedAt,
+      timezone: epg.timezone,
+      programs,
+    },
+    200,
+    { 'cache-control': 'public, max-age=60' },
+  )
+})
 
 app.get('/proxy', async (c) => {
   const target = c.req.query('url')

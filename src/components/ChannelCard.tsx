@@ -1,12 +1,15 @@
 import { useState } from 'react'
 import { categoryLabel } from '../../shared/official-sources'
-import type { Channel, SourceStatus } from '../lib/types'
+import { currentProgram, formatTime, programProgress } from '../lib/epg'
+import type { Channel, EpgProgram, SourceStatus } from '../lib/types'
 import { PlayIcon, StarIcon } from './icons'
 
 interface ChannelCardProps {
   channel: Channel
   favorite: boolean
   status?: SourceStatus
+  programs?: EpgProgram[]
+  now: number
   onPlay: (channel: Channel) => void
   onToggleFavorite: (id: string) => void
 }
@@ -25,12 +28,15 @@ export function ChannelCard({
   channel,
   favorite,
   status,
+  programs,
+  now,
   onPlay,
   onToggleFavorite,
 }: ChannelCardProps) {
   const [logoFailed, setLogoFailed] = useState(false)
   const playable = channel.available
   const offline = playable && status ? !status.ok : false
+  const current = currentProgram(programs, now)
 
   const badge = !playable
     ? { text: 'Sin fuente', className: 'bg-zinc-800/90 text-zinc-400' }
@@ -126,6 +132,28 @@ export function ChannelCard({
       <div className="flex flex-1 flex-col gap-1 p-3">
         <p className="truncate text-sm font-medium text-zinc-100">{channel.name}</p>
         <p className="truncate text-xs text-zinc-500">{categories}</p>
+
+        {current ? (
+          <div className="mt-auto pt-1.5">
+            <p className="flex items-center gap-1 truncate text-[11px] text-zinc-400">
+              <span className="shrink-0 rounded bg-sky-400/15 px-1 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-sky-300">
+                Ahora
+              </span>
+              <span className="truncate">{current.title}</span>
+            </p>
+            <div className="mt-1 flex items-center gap-1.5">
+              <div className="h-0.5 flex-1 overflow-hidden rounded-full bg-white/10">
+                <div
+                  className="h-full rounded-full bg-sky-400/80"
+                  style={{ width: `${Math.round(programProgress(current, now) * 100)}%` }}
+                />
+              </div>
+              <span className="shrink-0 text-[10px] tabular-nums text-zinc-600">
+                {formatTime(current.stop)}
+              </span>
+            </div>
+          </div>
+        ) : null}
       </div>
     </div>
   )
