@@ -112,11 +112,15 @@ function isPrivateHost(hostname: string): boolean {
   )
 }
 
-function proxyUrl(absoluteUrl: string, headers: ProxyHeaders = {}): string {
+function proxyUrl(
+  absoluteUrl: string,
+  headers: ProxyHeaders = {},
+  kind?: ProxyKind,
+): string {
   const params = new URLSearchParams({ url: absoluteUrl })
   if (headers.referrer) params.set('ref', headers.referrer)
   if (headers.userAgent) params.set('ua', headers.userAgent)
-  return `/proxy?${params.toString()}`
+  return `/proxy/${proxyFileName(absoluteUrl, kind)}?${params.toString()}`
 }
 
 interface ProxyHeaders {
@@ -124,17 +128,82 @@ interface ProxyHeaders {
   userAgent?: string
 }
 
+type ProxyKind = 'playlist' | 'segment' | 'map' | 'key' | 'subtitle'
+
+const SEGMENT_EXTENSIONS = new Set([
+  'ts',
+  'm4s',
+  'mp4',
+  'm4a',
+  'aac',
+  'ac3',
+  'eac3',
+  'vtt',
+  'webvtt',
+  'jpg',
+  'jpeg',
+  'png',
+  'webp',
+])
+
+function extensionOf(value: string): string {
+  try {
+    const match = /\.([a-z0-9]{1,5})$/i.exec(new URL(value).pathname)
+    return match ? match[1].toLowerCase() : ''
+  } catch {
+    return ''
+  }
+}
+
+/**
+ * ffmpeg (used by Jellyfin) validates HLS segment extensions from the URL
+ * path, not from the query string. Keep a meaningful filename so
+ * `/proxy/segment.ts?...` and `/proxy/playlist.m3u8?...` are accepted.
+ */
+function proxyFileName(absoluteUrl: string, kind?: ProxyKind): string {
+  const extension = extensionOf(absoluteUrl)
+
+  if (kind === 'playlist' || extension === 'm3u8') return 'playlist.m3u8'
+  if (kind === 'key' || extension === 'key') return 'key.key'
+  if (kind === 'map') return extension === 'm4s' ? 'init.m4s' : 'init.mp4'
+  if (kind === 'subtitle' || extension === 'vtt' || extension === 'webvtt') {
+    return 'subtitle.vtt'
+  }
+  if (extension && SEGMENT_EXTENSIONS.has(extension)) return `segment.${extension}`
+  return 'segment.ts'
+}
+
 function rewritePlaylist(body: string, baseUrl: URL, headers: ProxyHeaders = {}): string {
+  let nextKind: ProxyKind | undefined
+
   return body
     .split(/\r?\n/)
     .map((line) => {
+      const kind = nextKind
+      nextKind = undefined
       const trimmed = line.trim()
       if (!trimmed) return line
 
       if (trimmed.startsWith('#')) {
+        const isStreamInf = /^#EXT-X-STREAM-INF\b/i.test(trimmed)
+        const isIFrameStreamInf = /^#EXT-X-I-FRAME-STREAM-INF\b/i.test(trimmed)
+        let uriKind: ProxyKind | undefined
+
+        if (isStreamInf) nextKind = 'playlist'
+        if (isStreamInf || isIFrameStreamInf) uriKind = 'playlist'
+        else if (/^#EXT-X-MEDIA\b/i.test(trimmed)) uriKind = 'playlist'
+        else if (/^#EXT-X-MAP\b/i.test(trimmed)) uriKind = 'map'
+        else if (/^#EXT-X-(?:SESSION-)?KEY\b/i.test(trimmed)) uriKind = 'key'
+        else if (/^#EXT-X-RENDITION-REPORT\b/i.test(trimmed)) uriKind = 'playlist'
+        else if (/^#EXT-X-(?:PART|PRELOAD-HINT)\b/i.test(trimmed)) uriKind = 'segment'
+
         return line.replace(/URI="([^"]+)"/g, (_whole, uri: string) => {
           try {
-            return `URI="${proxyUrl(new URL(uri, baseUrl).toString(), headers)}"`
+            const absolute = new URL(uri, baseUrl)
+            if (absolute.protocol !== 'http:' && absolute.protocol !== 'https:') {
+              return _whole
+            }
+            return `URI="${proxyUrl(absolute.toString(), headers, uriKind)}"`
           } catch {
             return _whole
           }
@@ -142,7 +211,9 @@ function rewritePlaylist(body: string, baseUrl: URL, headers: ProxyHeaders = {})
       }
 
       try {
-        return proxyUrl(new URL(trimmed, baseUrl).toString(), headers)
+        const absolute = new URL(trimmed, baseUrl)
+        if (absolute.protocol !== 'http:' && absolute.protocol !== 'https:') return line
+        return proxyUrl(absolute.toString(), headers, kind)
       } catch {
         return line
       }
@@ -393,7 +464,7 @@ app.get('/live/:channelId/stream.m3u8', async (c) => {
   return c.text(`No se pudo reproducir el canal: ${lastError || 'sin respuesta'}`, 502)
 })
 
-app.get('/proxy', async (c) => {
+const proxyHandler = async (c: Context) => {
   const target = c.req.query('url')
   if (!target) return c.text('Falta el parámetro url', 400)
 
@@ -470,7 +541,12 @@ app.get('/proxy', async (c) => {
     const detail = error instanceof Error ? error.message : 'Error desconocido'
     return c.text(`No se pudo obtener el recurso: ${detail}`, 502)
   }
-})
+}
+
+// The filename is cosmetic: ffmpeg/Jellyfin use it to infer the HLS segment
+// extension. The real URL still travels in the `url` query parameter.
+app.get('/proxy', proxyHandler)
+app.get('/proxy/:filename', proxyHandler)
 
 app.all('/api/*', (c) => c.json({ error: 'No encontrado' }, 404))
 
