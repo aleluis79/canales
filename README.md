@@ -4,16 +4,19 @@ Reproductor web de canales de TV argentina y cine en español latino. Muestra el
 catálogo de [iptv-org](https://github.com/iptv-org/iptv) con dos niveles de fuentes:
 
 1. **Oficiales (11):** señales publicadas por el propio canal (HLS o YouTube).
-2. **Públicas (152):** streams de iptv-org alojados en dominios/CDN (no en IPs de
+2. **Públicas (159):** streams de iptv-org alojados en dominios/CDN (no en IPs de
    restream), verificados durante la generación del catálogo.
 
-Incluye un pack de **22 canales de cine latino** (Pluto TV LatAm, Runtime Español,
-MyTime México, Popcorn Central, Mega Cine TV y Cine Sony) bajo la categoría
-"Cine latino".
+Incluye dos packs extra:
+
+- **Cine latino (22):** Pluto TV LatAm, Runtime Español, MyTime México, Popcorn
+  Central, Mega Cine TV y Cine Sony.
+- **Deportes gratis (6):** Pluto TV Deportes, Claro Sports, FIFA+, beIN SPORTS XTRA
+  en Español, Azteca Deportes y Real Madrid TV.
 
 Las oficiales siempre tienen prioridad; las públicas se usan como respaldo. Los
-canales sin ninguna fuente quedan visibles pero deshabilitados. En total, **159 de
-215** canales son reproducibles.
+canales sin ninguna fuente quedan visibles pero deshabilitados. En total, **166 de
+221** canales son reproducibles.
 
 ## Stack
 
@@ -72,13 +75,21 @@ pelada (restreams de terceros), prueba hasta 3 por canal y guarda los que respon
 una playlist HLS válida. Esos streams se reproducen a través del proxy. Podés
 re-verificarlos en cualquier momento volviendo a correr el script.
 
-### Cine latino
+### Packs extra: cine y deportes
 
 Los canales extra se declaran en `shared/extra-channels.ts` y se agregan al
 catálogo aunque su país de origen no sea Argentina. Son señales FAST gratuitas en
-español latinoamericano; el sync las verifica igual que al resto y las marca con la
-categoría `cine-latino`. Para sumar otro canal de cine, agregá su id de iptv-org a
-`EXTRA_CHANNEL_IDS` y re-corré el sync.
+español; el sync las verifica igual que al resto.
+
+- `CINE_LATINO_IDS` agrega la categoría `cine-latino`.
+- `SPORTS_IDS` usa la categoría `sports` existente ("Deportes").
+
+Para sumar otro canal, agregá su id de iptv-org al array correspondiente y re-corré
+el sync.
+
+**Deportes:** el pack no incluye DSports, TNT Sports ni ESPN Premium, porque son
+señales pagas y solo existen restreams no autorizados. Tampoco se agregan esos
+restreams.
 
 ## Health-check
 
@@ -96,8 +107,10 @@ estado. Se puede programar con cron:
 - **Señales públicas:** pueden caerse con el tiempo; re-corré `pnpm sync:catalog`
   para refrescar la lista. Telefe y los canales de cable/plataformas solo tienen
   restreams por IP o DRM, así que quedan deshabilitados.
-- **Cine latino:** los canales FAST pueden cambiar de catálogo o geobloquearse;
-  si alguno deja de responder, se descarta en el próximo sync.
+- **Packs extra:** los canales FAST pueden cambiar de catálogo o geobloquearse; si
+  alguno deja de responder, se descarta en el próximo sync.
+- **Fútbol premium:** la Liga Profesional y las copas internacionales se ven por
+  DSports, TNT Sports y ESPN Premium, que requieren suscripción.
 - **DRM:** no se intenta evadir DRM.
 - **YouTube:** si un canal deshabilita el embed, queda el enlace "Abrir en el sitio
   oficial".

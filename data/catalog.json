@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T13:23:50.340Z",
+  "generatedAt": "2026-12-02T13:44:27.419Z",
   "source": "https://github.com/iptv-org/iptv",
   "channels": [
     {
@@ -171,6 +171,21 @@
       ]
     },
     {
+      "id": "AztecaDeportesNetwork.mx",
+      "name": "Azteca Deportes",
+      "logo": "https://match-images.icdb.tv/5913207f2494844101287828e87625eb.jpg",
+      "categories": [
+        "sports"
+      ],
+      "country": "MX",
+      "streams": [
+        {
+          "url": "https://live-manifest.production-public.tubi.io/live/6bf131c3-d664-424c-93c9-49188a788980/playlist.m3u8",
+          "quality": "720p"
+        }
+      ]
+    },
+    {
       "id": "BayresTV.ar",
       "name": "Bayres TV",
       "logo": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjKrroOZ4RYMYlzGqMQjiIO2QbRNVndEM9PiC-CaRn0PO2AoB_YKyrt6Eigzh4M1gPZaVn5udDL5YzrzxAmyQCj_HTF8Pszo46dk9dABt9TpepY43_IEzT80atZEMaiMcdrqt3lmxAbZYaLwCgr6vDUgV1HlvmhIOJ99UlwAhG2FoHgtCm13CWEugV7Bvg/w1200-h630-p-k-no-nu/bayres-tv-removebg-preview.png",
@@ -192,6 +207,25 @@
         {
           "url": "https://videostream.shockmedia.com.ar:19360/beatsradio/beatsradio.m3u8",
           "quality": "480p"
+        }
+      ]
+    },
+    {
+      "id": "beINSPORTSXTRAenEspanol.us",
+      "name": "beIN SPORTS XTRA en Español",
+      "logo": "https://i.imgur.com/V562tpO.png",
+      "categories": [
+        "sports"
+      ],
+      "country": "US",
+      "streams": [
+        {
+          "url": "https://dc1644a9jazgj.cloudfront.net/beIN_Sports_Xtra_Espanol.m3u8",
+          "quality": "1080p"
+        },
+        {
+          "url": "https://bein-esp-xumo.amagi.tv/playlist.m3u8",
+          "quality": "1080p"
         }
       ]
     },
@@ -305,12 +339,7 @@
       "logo": "https://i.imgur.com/yYExcq1.jpg",
       "categories": [],
       "country": "AR",
-      "streams": [
-        {
-          "url": "https://vivo.solumedia.com:19360/dadaproductora/dadaproductora.m3u8",
-          "quality": "1080p"
-        }
-      ]
+      "streams": []
     },
     {
       "id": "Canal11Machagai.ar",
@@ -463,7 +492,13 @@
       "logo": "https://i.imgur.com/PaQH5JM.png",
       "categories": [],
       "country": "AR",
-      "streams": []
+      "streams": [
+        {
+          "url": "https://stmvideo3.livecastv.com/canal20/canal20/playlist.m3u8",
+          "quality": "1080p",
+          "referrer": "https://www.canal20villamaria.com.ar/"
+        }
+      ]
     },
     {
       "id": "Canal21TV.ar",
@@ -660,7 +695,11 @@
         "general"
       ],
       "country": "AR",
-      "streams": []
+      "streams": [
+        {
+          "url": "https://stmvideo3.livecastv.com/canal4vd/canal4vd/playlist.m3u8"
+        }
+      ]
     },
     {
       "id": "Canal5DelPueblo.ar",
@@ -1182,6 +1221,22 @@
       ]
     },
     {
+      "id": "ClaroSports.mx",
+      "name": "Claro Sports",
+      "logo": "https://i.imgur.com/n0kd17r.png",
+      "categories": [
+        "sports"
+      ],
+      "country": "MX",
+      "streams": [
+        {
+          "url": "https://jmp2.uk/plu-6320d2755e54db000783fd87.m3u8",
+          "quality": "720p",
+          "referrer": "https://www.clarosports.com/"
+        }
+      ]
+    },
+    {
       "id": "CorreaRadiovision.ar",
       "name": "Correa Radiovision",
       "logo": "https://i.imgur.com/bNCGzjf.jpeg",
@@ -1402,6 +1457,24 @@
         {
           "url": "https://iptv.bitred.cl/EUROPAEUROPA_HD/index.m3u8",
           "quality": "1080p"
+        }
+      ]
+    },
+    {
+      "id": "FIFAPlus.uk",
+      "name": "FIFA+",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/9/9c/FIFA%2B_%282025%29.svg",
+      "categories": [
+        "sports"
+      ],
+      "country": "UK",
+      "streams": [
+        {
+          "url": "https://jmp2.uk/plu-66997e8d3a4ad20008e50be9.m3u8"
+        },
+        {
+          "url": "https://jmp2.uk/plu-660c29b5aec9680008f5b4a4.m3u8",
+          "quality": "720p"
         }
       ]
     },
@@ -1995,6 +2068,20 @@
       ]
     },
     {
+      "id": "PlutoTVDeportes.us",
+      "name": "Pluto TV Deportes",
+      "logo": "https://images.pluto.tv/channels/5dcde07af1c85b0009b18651/colorLogoSVG_1766096352397.svg",
+      "categories": [
+        "sports"
+      ],
+      "country": "US",
+      "streams": [
+        {
+          "url": "https://jmp2.uk/plu-5dcde07af1c85b0009b18651.m3u8"
+        }
+      ]
+    },
+    {
       "id": "PlutoTVEstrellasdeAccion.us",
       "name": "Pluto TV Estrellas de Acción",
       "logo": "https://i.imgur.com/GVOYX4L.png",
@@ -2209,6 +2296,21 @@
         "general"
       ],
       "country": "AR"
+    },
+    {
+      "id": "RealMadridTV.es",
+      "name": "Real Madrid TV",
+      "logo": "https://i.imgur.com/5pMo7dL.png",
+      "categories": [
+        "sports"
+      ],
+      "country": "ES",
+      "streams": [
+        {
+          "url": "https://rmtv.akamaized.net/hls/live/2043153/rmtv-es-web/master.m3u8",
+          "quality": "726p"
+        }
+      ]
     },
     {
       "id": "RockPop.ar",

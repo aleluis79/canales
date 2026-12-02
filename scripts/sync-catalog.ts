@@ -1,6 +1,12 @@
 import { mkdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
-import { EXTRA_CATEGORY, isExtraChannel } from '../shared/extra-channels'
+import {
+  CINE_LATINO_CATEGORY,
+  extraCategoryFor,
+  isExtraChannel,
+  SPORTS_CATEGORY,
+  SPORTS_IDS,
+} from '../shared/extra-channels'
 import { CUSTOM_CHANNELS, DISPLAY_NAMES, OFFICIAL_SOURCES } from '../shared/official-sources'
 import type { CatalogEntry, PublicStream } from '../shared/types'
 
@@ -161,8 +167,9 @@ async function main() {
     const logo = bestLogo.get(channel.id)?.url
     const publicStreams = collectPublicStreams(streamsByChannel.get(channel.id) ?? [])
     const categories = (channel.categories ?? []).map((c) => c.toLowerCase())
-    if (isExtraChannel(channel.id) && !categories.includes(EXTRA_CATEGORY)) {
-      categories.push(EXTRA_CATEGORY)
+    const extraCategory = extraCategoryFor(channel.id)
+    if (extraCategory && !categories.includes(extraCategory)) {
+      categories.push(extraCategory)
     }
     return {
       id: channel.id,
@@ -231,12 +238,19 @@ async function main() {
   const playable = verified.filter(
     (entry) => OFFICIAL_SOURCES[entry.id] || (entry.streams?.length ?? 0) > 0,
   ).length
-  const cineLatino = verified.filter((entry) => entry.categories.includes(EXTRA_CATEGORY)).length
+  const cineLatino = verified.filter((entry) =>
+    entry.categories.includes(CINE_LATINO_CATEGORY),
+  ).length
+  const sportsIds = new Set<string>(SPORTS_IDS)
+  const sports = verified.filter(
+    (entry) => sportsIds.has(entry.id) && entry.categories.includes(SPORTS_CATEGORY),
+  ).length
 
   console.log(`\nCatálogo: ${verified.length} canales`)
   console.log(`  ${withOfficial} con fuente oficial`)
   console.log(`  ${withPublic} con señal pública verificada`)
   console.log(`  ${cineLatino} de cine latino`)
+  console.log(`  ${sports} de deportes gratis`)
   console.log(`  ${playable} reproducibles en total`)
   console.log('Escrito en data/catalog.json')
 }

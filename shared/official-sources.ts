@@ -119,6 +119,13 @@ export const DISPLAY_NAMES: Record<string, string> = {
   'PopcornCentral.mx': 'Popcorn Central',
   'MegaCineTV.do': 'Mega Cine TV',
   'CineSony.us': 'Cine Sony',
+  // Deportes
+  'PlutoTVDeportes.us': 'Pluto TV Deportes',
+  'ClaroSports.mx': 'Claro Sports',
+  'FIFAPlus.uk': 'FIFA+',
+  'beINSPORTSXTRAenEspanol.us': 'beIN SPORTS XTRA en Español',
+  'AztecaDeportesNetwork.mx': 'Azteca Deportes',
+  'RealMadridTV.es': 'Real Madrid TV',
 }
 
 /** Channels that only exist because they have a curated official source. */
