@@ -1,5 +1,6 @@
 import { mkdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
+import { EXTRA_CATEGORY, isExtraChannel } from '../shared/extra-channels'
 import { CUSTOM_CHANNELS, DISPLAY_NAMES, OFFICIAL_SOURCES } from '../shared/official-sources'
 import type { CatalogEntry, PublicStream } from '../shared/types'
 
@@ -148,22 +149,26 @@ async function main() {
     streamsByChannel.set(stream.channel, list)
   }
 
-  const ar = channels.filter(
+  const selected = channels.filter(
     (channel) =>
-      channel.country === 'AR' &&
       !channel.closed &&
       !channel.is_nsfw &&
-      (streamsByChannel.has(channel.id) || Boolean(OFFICIAL_SOURCES[channel.id])),
+      (streamsByChannel.has(channel.id) || Boolean(OFFICIAL_SOURCES[channel.id])) &&
+      (channel.country === 'AR' || isExtraChannel(channel.id)),
   )
 
-  const entries: CatalogEntry[] = ar.map((channel) => {
+  const entries: CatalogEntry[] = selected.map((channel) => {
     const logo = bestLogo.get(channel.id)?.url
     const publicStreams = collectPublicStreams(streamsByChannel.get(channel.id) ?? [])
+    const categories = (channel.categories ?? []).map((c) => c.toLowerCase())
+    if (isExtraChannel(channel.id) && !categories.includes(EXTRA_CATEGORY)) {
+      categories.push(EXTRA_CATEGORY)
+    }
     return {
       id: channel.id,
       name: DISPLAY_NAMES[channel.id] ?? channel.name,
       ...(logo ? { logo } : {}),
-      categories: (channel.categories ?? []).map((c) => c.toLowerCase()),
+      categories,
       country: channel.country,
       ...(publicStreams.length ? { streams: publicStreams } : {}),
     }
@@ -226,10 +231,12 @@ async function main() {
   const playable = verified.filter(
     (entry) => OFFICIAL_SOURCES[entry.id] || (entry.streams?.length ?? 0) > 0,
   ).length
+  const cineLatino = verified.filter((entry) => entry.categories.includes(EXTRA_CATEGORY)).length
 
   console.log(`\nCatálogo: ${verified.length} canales`)
   console.log(`  ${withOfficial} con fuente oficial`)
   console.log(`  ${withPublic} con señal pública verificada`)
+  console.log(`  ${cineLatino} de cine latino`)
   console.log(`  ${playable} reproducibles en total`)
   console.log('Escrito en data/catalog.json')
 }

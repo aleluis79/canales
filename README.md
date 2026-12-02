@@ -1,15 +1,19 @@
 # Canales AR
 
-Reproductor web de canales de TV argentina. Muestra el catálogo completo de
-[iptv-org](https://github.com/iptv-org/iptv) con dos niveles de fuentes:
+Reproductor web de canales de TV argentina y cine en español latino. Muestra el
+catálogo de [iptv-org](https://github.com/iptv-org/iptv) con dos niveles de fuentes:
 
 1. **Oficiales (11):** señales publicadas por el propio canal (HLS o YouTube).
-2. **Públicas (131):** streams de iptv-org alojados en dominios/CDN (no en IPs de
+2. **Públicas (152):** streams de iptv-org alojados en dominios/CDN (no en IPs de
    restream), verificados durante la generación del catálogo.
 
+Incluye un pack de **22 canales de cine latino** (Pluto TV LatAm, Runtime Español,
+MyTime México, Popcorn Central, Mega Cine TV y Cine Sony) bajo la categoría
+"Cine latino".
+
 Las oficiales siempre tienen prioridad; las públicas se usan como respaldo. Los
-canales sin ninguna fuente quedan visibles pero deshabilitados. En total, **138 de
-193** canales son reproducibles.
+canales sin ninguna fuente quedan visibles pero deshabilitados. En total, **159 de
+215** canales son reproducibles.
 
 ## Stack
 
@@ -17,7 +21,7 @@ canales sin ninguna fuente quedan visibles pero deshabilitados. En total, **138 
 - **Reproductor:** `hls.js` para HLS y el embed oficial de YouTube para señales que
   solo emiten ahí
 - **Backend:** Hono sobre Node
-  - `/api/channels` — catálogo + fuentes oficiales
+  - `/api/channels` — catálogo + fuentes oficiales y públicas
   - `/api/status` — resultado del último health-check
   - `/proxy` — proxy de playlists y segmentos HLS (CORS, `Referer`, reescritura de URIs)
 - **Datos:** `data/catalog.json` generado desde la API de iptv-org
@@ -68,6 +72,14 @@ pelada (restreams de terceros), prueba hasta 3 por canal y guarda los que respon
 una playlist HLS válida. Esos streams se reproducen a través del proxy. Podés
 re-verificarlos en cualquier momento volviendo a correr el script.
 
+### Cine latino
+
+Los canales extra se declaran en `shared/extra-channels.ts` y se agregan al
+catálogo aunque su país de origen no sea Argentina. Son señales FAST gratuitas en
+español latinoamericano; el sync las verifica igual que al resto y las marca con la
+categoría `cine-latino`. Para sumar otro canal de cine, agregá su id de iptv-org a
+`EXTRA_CHANNEL_IDS` y re-corré el sync.
+
 ## Health-check
 
 `pnpm check:sources` valida las playlists HLS y comprueba que cada canal de YouTube
@@ -84,6 +96,8 @@ estado. Se puede programar con cron:
 - **Señales públicas:** pueden caerse con el tiempo; re-corré `pnpm sync:catalog`
   para refrescar la lista. Telefe y los canales de cable/plataformas solo tienen
   restreams por IP o DRM, así que quedan deshabilitados.
+- **Cine latino:** los canales FAST pueden cambiar de catálogo o geobloquearse;
+  si alguno deja de responder, se descarta en el próximo sync.
 - **DRM:** no se intenta evadir DRM.
 - **YouTube:** si un canal deshabilita el embed, queda el enlace "Abrir en el sitio
   oficial".
