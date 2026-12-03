@@ -23,6 +23,7 @@ COPY shared ./shared
 COPY scripts ./scripts
 COPY data ./data
 COPY --chmod=755 docker/entrypoint.sh /usr/local/bin/canales-entrypoint
+COPY --chmod=755 docker/epg-loop.sh /usr/local/bin/epg-loop
 
 EXPOSE 8787
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \

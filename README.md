@@ -93,6 +93,9 @@ Para actualizarla periódicamente:
 0 */6 * * * cd /ruta/a/canales && pnpm sync:epg
 ```
 
+> Con Docker Compose no hace falta este cron: el servicio `epg` la actualiza
+> automáticamente (ver [Docker](#docker)).
+
 La guía se muestra en cada tarjeta de canal ("Ahora" + progreso), en el
 reproductor (programa actual y siguiente) y en el botón **Guía** del encabezado,
 que abre una grilla de 12 horas con filtros y navegación por franjas.
@@ -113,7 +116,17 @@ docker compose down
 ```
 
 El catálogo, la EPG y el estado se montan desde `./data`, así que los syncs
-hechos en un contenedor se ven al instante en el otro:
+hechos en un contenedor se ven al instante en el otro.
+
+`docker compose up -d` también levanta el servicio **`epg`**, que genera la guía
+al arrancar y la vuelve a sincronizar cada 6 horas. Ese intervalo se cambia con
+`EPG_SYNC_INTERVAL_SECONDS` (por defecto `21600`):
+
+```bash
+EPG_SYNC_INTERVAL_SECONDS=3600 docker compose up -d
+```
+
+Para forzar una actualización puntual (útil al depurar):
 
 ```bash
 # generar/actualizar la guía
@@ -130,9 +143,10 @@ Para cambiar el puerto, `PORT=9000 docker compose up -d`. La imagen incluye un
 Podés copiar `.env.example` a `.env` para fijar `PORT` y `EPG_URLS` sin exportar
 variables en la shell. Compose lee ese archivo automáticamente.
 
-Si desplegás en un servidor, programá el sync de la EPG con cron del host (igual
-que arriba) o con un servicio one-shot a demanda; la web no necesita reiniciarse
-porque relee `data/epg.json` cuando cambia.
+Si desplegás en un servidor, el servicio `epg` de Compose mantiene la guía al
+día automáticamente; la web no necesita reiniciarse porque relee
+`data/epg.json` cuando cambia. Si corrés la app sin Docker, programá
+`pnpm sync:epg` con cron como se explica más arriba.
 
 ## Jellyfin / Android TV
 

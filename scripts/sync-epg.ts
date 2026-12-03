@@ -36,6 +36,20 @@ function baseChannelId(id: string): string {
   return id.trim().replace(/@.*$/, '')
 }
 
+/**
+ * Some public guides list a channel under an older iptv-org id. Map those to
+ * the ids used by our catalog so their programmes are not discarded.
+ */
+const CHANNEL_ALIASES: Record<string, string> = {
+  // mi.tv still publishes TV Pública as `TVPublica.ar`.
+  'TVPublica.ar': 'TelevisionPublica.ar',
+}
+
+function canonicalChannelId(id: string): string {
+  const base = baseChannelId(id)
+  return CHANNEL_ALIASES[base] ?? base
+}
+
 function decode(value: string): string {
   return value
     .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
@@ -139,7 +153,7 @@ function parseXmltv(text: string, allowed: Set<string>): Map<string, EpgProgram[
     const end = raw.indexOf('</programme>')
     const block = end >= 0 ? raw.slice(0, end) : raw
 
-    const channel = baseChannelId(attr(block, 'channel'))
+    const channel = canonicalChannelId(attr(block, 'channel'))
     if (!allowed.has(channel)) continue
 
     const start = parseXmltvDate(attr(block, 'start'))
@@ -248,7 +262,7 @@ async function loadMiTvMapping(ids: Set<string>): Promise<Map<string, string>> {
 
   for (const match of xml.matchAll(/<channel\b([^>]*?)\/?>/gi)) {
     const attrs = match[1]
-    const xmltvId = baseChannelId(attr(attrs, 'xmltv_id'))
+    const xmltvId = canonicalChannelId(attr(attrs, 'xmltv_id'))
     const siteId = attr(attrs, 'site_id')
     if (!xmltvId || !siteId || !ids.has(xmltvId) || mapping.has(xmltvId)) continue
     mapping.set(xmltvId, siteId)
@@ -271,7 +285,7 @@ async function discoverXmltvUrls(ids: Set<string>): Promise<string[]> {
 
   const urls = new Set<string>()
   for (const guide of guides) {
-    if (!guide.channel || !ids.has(baseChannelId(guide.channel)) || !guide.sources?.length) {
+    if (!guide.channel || !ids.has(canonicalChannelId(guide.channel)) || !guide.sources?.length) {
       continue
     }
     // Prefer the compressed version when available (the parser handles both).

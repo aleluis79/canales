@@ -35,6 +35,29 @@ services:
       retries: 3
       start_period: 15s
 
+  # Keeps data/epg.json fresh while running with docker compose: runs the sync
+  # on start and then every EPG_SYNC_INTERVAL_SECONDS (default: 6 hours).
+  epg:
+    image: canales:local
+    build:
+      context: .
+    container_name: canales-epg
+    restart: unless-stopped
+    init: true
+    # This container never serves HTTP, so the image healthcheck does not apply.
+    healthcheck:
+      disable: true
+    environment:
+      NODE_ENV: production
+      TZ: America/Argentina/Buenos_Aires
+      EPG_URLS: ${EPG_URLS:-}
+      EPG_DISABLE_MITV: ${EPG_DISABLE_MITV:-0}
+      EPG_SYNC_INTERVAL_SECONDS: ${EPG_SYNC_INTERVAL_SECONDS:-21600}
+    volumes:
+      - ./data:/app/data
+    command:
+      - epg-loop
+
   # One-off jobs. The profile keeps them out of `docker compose up`.
   #   docker compose --profile tools run --rm tools sync:epg
   #   docker compose --profile tools run --rm tools sync:catalog --no-check
