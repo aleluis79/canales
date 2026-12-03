@@ -4,6 +4,7 @@ import {
   CINE_LATINO_CATEGORY,
   extraCategoryFor,
   isExtraChannel,
+  preferredFeedFor,
   SPORTS_CATEGORY,
   SPORTS_IDS,
 } from '../shared/extra-channels'
@@ -30,6 +31,7 @@ interface ApiChannel {
 interface ApiStream {
   channel: string | null
   url: string
+  feed?: string | null
   quality?: string | null
   referrer?: string | null
   user_agent?: string | null
@@ -55,11 +57,17 @@ function isBareIp(hostname: string): boolean {
   return /^\d{1,3}(\.\d{1,3}){3}$/.test(hostname)
 }
 
-function collectPublicStreams(list: ApiStream[]): PublicStream[] {
+function collectPublicStreams(list: ApiStream[], preferredFeed?: string): PublicStream[] {
   const seen = new Set<string>()
   const result: PublicStream[] = []
 
-  for (const stream of list) {
+  // Some channels publish one stream per region/language under the same id.
+  // When a pack is curated for a specific feed (e.g. LatAm), keep only that
+  // feed so the player never falls back to the Portuguese or US version.
+  const preferred = preferredFeed ? list.filter((stream) => stream.feed === preferredFeed) : []
+  const candidates = preferred.length > 0 ? preferred : list
+
+  for (const stream of candidates) {
     if (!stream.url || seen.has(stream.url)) continue
     try {
       const url = new URL(stream.url)
@@ -165,7 +173,10 @@ async function main() {
 
   const entries: CatalogEntry[] = selected.map((channel) => {
     const logo = bestLogo.get(channel.id)?.url
-    const publicStreams = collectPublicStreams(streamsByChannel.get(channel.id) ?? [])
+    const publicStreams = collectPublicStreams(
+      streamsByChannel.get(channel.id) ?? [],
+      preferredFeedFor(channel.id),
+    )
     const categories = (channel.categories ?? []).map((c) => c.toLowerCase())
     const extraCategory = extraCategoryFor(channel.id)
     if (extraCategory && !categories.includes(extraCategory)) {

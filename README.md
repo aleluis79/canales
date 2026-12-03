@@ -1,22 +1,28 @@
 # Canales AR
 
-Reproductor web de canales de TV argentina y cine en español latino. Muestra el
-catálogo de [iptv-org](https://github.com/iptv-org/iptv) con dos niveles de fuentes:
+Reproductor web de canales de TV argentina, cine en español latino y música.
+Muestra el catálogo de [iptv-org](https://github.com/iptv-org/iptv) con dos niveles
+de fuentes:
 
-1. **Oficiales (11):** señales publicadas por el propio canal (HLS o YouTube).
-2. **Públicas (159):** streams de iptv-org alojados en dominios/CDN (no en IPs de
+1. **Oficiales (12):** señales publicadas por el propio canal (HLS o YouTube).
+2. **Públicas (205):** streams de iptv-org alojados en dominios/CDN (no en IPs de
    restream), verificados durante la generación del catálogo.
 
-Incluye dos packs extra:
+Incluye cuatro packs extra:
 
 - **Cine latino (22):** Pluto TV LatAm, Runtime Español, MyTime México, Popcorn
   Central, Mega Cine TV y Cine Sony.
 - **Deportes gratis (6):** Pluto TV Deportes, Claro Sports, FIFA+, beIN SPORTS XTRA
   en Español, Azteca Deportes y Real Madrid TV.
+- **Música (26):** Vevo Latino, MTV Flow Latino, Bandamax, HTV, La Kalle, Más
+  Música FM, Vevo '80s/'90s/2K/Pop, MTV Classic, Yo! MTV, Clubbing TV y más.
+- **Series latino (26):** Pluto TV Series y Novelas (México, Venezuela y otros
+  continentes), Series de Acción/Comedia/Crimen/Drama/Sci-Fi, CSI: Miami, NCIS,
+  iCarly y más, con audio en español latino.
 
 Las oficiales siempre tienen prioridad; las públicas se usan como respaldo. Los
-canales sin ninguna fuente quedan visibles pero deshabilitados. En total, **166 de
-221** canales son reproducibles.
+canales sin ninguna fuente quedan visibles pero deshabilitados. En total, **214 de
+273** canales son reproducibles.
 
 También incluye una **guía de programación (EPG)** con lo que se está emitiendo y
 lo que viene, en la grilla de canales y en una vista de guía por franjas horarias.
@@ -48,7 +54,7 @@ pnpm install
 pnpm sync:catalog     # descarga el catálogo y verifica las señales públicas
 pnpm sync:catalog --no-check   # solo descarga, sin verificar (más rápido)
 pnpm sync:epg         # descarga la guía de programación (mi.tv + XMLTV)
-pnpm check:sources    # verifica las 11 fuentes oficiales (opcional)
+pnpm check:sources    # verifica las 12 fuentes oficiales (opcional)
 pnpm dev              # web en http://localhost:5173 + API en :8787
 ```
 
@@ -220,6 +226,7 @@ Están curadas a mano en `shared/official-sources.ts`, indexadas por `tvg-id`:
 | Canal | Fuente |
 |---|---|
 | El Trece | HLS (`livetrx01.vodgc.net`) |
+| Telefe | YouTube oficial (señal de Telefe Noticias) |
 | TV Pública | YouTube oficial |
 | El Nueve | YouTube oficial |
 | América TV | YouTube oficial (señal de América Noticias) |
@@ -237,14 +244,18 @@ pelada (restreams de terceros), prueba hasta 3 por canal y guarda los que respon
 una playlist HLS válida. Esos streams se reproducen a través del proxy. Podés
 re-verificarlos en cualquier momento volviendo a correr el script.
 
-### Packs extra: cine y deportes
+### Packs extra: cine, deportes, música y series
 
 Los canales extra se declaran en `shared/extra-channels.ts` y se agregan al
-catálogo aunque su país de origen no sea Argentina. Son señales FAST gratuitas en
-español; el sync las verifica igual que al resto.
+catálogo aunque su país de origen no sea Argentina. Son señales FAST gratuitas o
+públicas; el sync las verifica igual que al resto.
 
 - `CINE_LATINO_IDS` agrega la categoría `cine-latino`.
 - `SPORTS_IDS` usa la categoría `sports` existente ("Deportes").
+- `MUSIC_IDS` usa la categoría `music` existente ("Música").
+- `SERIES_IDS` usa la categoría `series` existente ("Series"). Como varios canales
+  publican una señal por región, el sync prefiere el feed `LatAm` para que el
+  audio sea español latino y no portugués o inglés.
 
 Para sumar otro canal, agregá su id de iptv-org al array correspondiente y re-corré
 el sync.
@@ -270,8 +281,8 @@ estado. Se puede programar con cron:
   datos, programas sin descripción o cambios de última hora. Re-corré
   `pnpm sync:epg` para refrescarla.
 - **Señales públicas:** pueden caerse con el tiempo; re-corré `pnpm sync:catalog`
-  para refrescar la lista. Telefe y los canales de cable/plataformas solo tienen
-  restreams por IP o DRM, así que quedan deshabilitados.
+  para refrescar la lista. Los canales de cable/plataformas solo tienen restreams
+  por IP o DRM, así que quedan deshabilitados.
 - **Packs extra:** los canales FAST pueden cambiar de catálogo o geobloquearse; si
   alguno deja de responder, se descarta en el próximo sync.
 - **Fútbol premium:** la Liga Profesional y las copas internacionales se ven por

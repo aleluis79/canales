@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T13:44:27.419Z",
+  "generatedAt": "2026-12-03T13:48:31.327Z",
   "source": "https://github.com/iptv-org/iptv",
   "channels": [
     {
@@ -44,13 +44,7 @@
         "news"
       ],
       "country": "AR",
-      "streams": [
-        {
-          "url": "https://g5.vxral-slo.transport.edge-access.net/a12/ngrp:a24-100056_all/playlist.m3u8?sense=true",
-          "quality": "720p",
-          "userAgent": "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, como Gecko) Chrome/112.0.0.0 Mobile Safari/537.36"
-        }
-      ]
+      "streams": []
     },
     {
       "id": "ABTVBariloche.ar",
@@ -63,6 +57,20 @@
       "streams": [
         {
           "url": "https://videostream.shockmedia.com.ar/hls/abtvbariloche/abtvbariloche.m3u8"
+        }
+      ]
+    },
+    {
+      "id": "AcapulcoShore.us",
+      "name": "Acapulco Shore",
+      "logo": "https://images.pluto.tv/channels/61a52615cbef2500072876e2/colorLogoSVG_1756972226775.svg",
+      "categories": [
+        "series"
+      ],
+      "country": "US",
+      "streams": [
+        {
+          "url": "https://jmp2.uk/plu-61a52615cbef2500072876e2.m3u8"
         }
       ]
     },
@@ -182,6 +190,21 @@
         {
           "url": "https://live-manifest.production-public.tubi.io/live/6bf131c3-d664-424c-93c9-49188a788980/playlist.m3u8",
           "quality": "720p"
+        }
+      ]
+    },
+    {
+      "id": "Bandamax.mx",
+      "name": "Bandamax",
+      "logo": "https://i.imgur.com/4DfnOTA.png",
+      "categories": [
+        "music"
+      ],
+      "country": "MX",
+      "streams": [
+        {
+          "url": "https://streaming.onnethn.com/Bandamax/index.m3u8",
+          "quality": "1080p"
         }
       ]
     },
@@ -339,7 +362,12 @@
       "logo": "https://i.imgur.com/yYExcq1.jpg",
       "categories": [],
       "country": "AR",
-      "streams": []
+      "streams": [
+        {
+          "url": "https://vivo.solumedia.com:19360/dadaproductora/dadaproductora.m3u8",
+          "quality": "1080p"
+        }
+      ]
     },
     {
       "id": "Canal11Machagai.ar",
@@ -492,13 +520,7 @@
       "logo": "https://i.imgur.com/PaQH5JM.png",
       "categories": [],
       "country": "AR",
-      "streams": [
-        {
-          "url": "https://stmvideo3.livecastv.com/canal20/canal20/playlist.m3u8",
-          "quality": "1080p",
-          "referrer": "https://www.canal20villamaria.com.ar/"
-        }
-      ]
+      "streams": []
     },
     {
       "id": "Canal21TV.ar",
@@ -640,12 +662,7 @@
       "logo": "https://i.imgur.com/qB6I274.png",
       "categories": [],
       "country": "AR",
-      "streams": [
-        {
-          "url": "https://5cd577a3dd8ec.streamlock.net/CANAL4/smil:CANAL4.smil/playlist.m3u8",
-          "quality": "1080p"
-        }
-      ]
+      "streams": []
     },
     {
       "id": "Canal4Posadas.ar",
@@ -695,11 +712,7 @@
         "general"
       ],
       "country": "AR",
-      "streams": [
-        {
-          "url": "https://stmvideo3.livecastv.com/canal4vd/canal4vd/playlist.m3u8"
-        }
-      ]
+      "streams": []
     },
     {
       "id": "Canal5DelPueblo.ar",
@@ -771,11 +784,7 @@
         "religious"
       ],
       "country": "AR",
-      "streams": [
-        {
-          "url": "https://stmvideo6.livecastv.com/vientorecio/vientorecio/playlist.m3u8"
-        }
-      ]
+      "streams": []
     },
     {
       "id": "Canal7Jujuy.ar",
@@ -1237,6 +1246,21 @@
       ]
     },
     {
+      "id": "ClubbingTV.us",
+      "name": "Clubbing TV",
+      "logo": "https://i.imgur.com/MyiA92q.png",
+      "categories": [
+        "music"
+      ],
+      "country": "US",
+      "streams": [
+        {
+          "url": "https://a-cdn.klowdtv.com/live3/clubbingtv_720p/playlist.m3u8",
+          "quality": "720p"
+        }
+      ]
+    },
+    {
       "id": "CorreaRadiovision.ar",
       "name": "Correa Radiovision",
       "logo": "https://i.imgur.com/bNCGzjf.jpeg",
@@ -1278,9 +1302,6 @@
       "streams": [
         {
           "url": "https://tv.mediacp.eu:19360/cosmos/cosmos.m3u8"
-        },
-        {
-          "url": "https://canaletaplus.com:3922/live/cosmoslive.m3u8"
         }
       ]
     },
@@ -1292,6 +1313,20 @@
         "news"
       ],
       "country": "AR"
+    },
+    {
+      "id": "CSIMiami.us",
+      "name": "CSI: Miami",
+      "logo": "https://images.pluto.tv/channels/63eb9c5351f5d000085e8d7e/colorLogoSVG.svg",
+      "categories": [
+        "series"
+      ],
+      "country": "US",
+      "streams": [
+        {
+          "url": "https://jmp2.uk/plu-63eb9255c111bc0008fe6ec4.m3u8"
+        }
+      ]
     },
     {
       "id": "CumbiaMix.ar",
@@ -1350,6 +1385,22 @@
       "streams": [
         {
           "url": "http://tr.live.clarovtrcdn.vtrplay.com/disneyjrhdchi/vxfmt=dp/playlist.m3u8?device_profile=STB_HLS_VCAS_LIVE_HD"
+        }
+      ]
+    },
+    {
+      "id": "E40.py",
+      "name": "E40",
+      "logo": "https://i.imgur.com/0RypDUY.png",
+      "categories": [
+        "music"
+      ],
+      "country": "PY",
+      "streams": [
+        {
+          "url": "https://copacotf.desdeparaguay.net/e40tv/e40tv_py_alta/playlist.m3u8?admin=tvaccion",
+          "quality": "1080p",
+          "referrer": "https://www.estacion40.com.py/"
         }
       ]
     },
@@ -1461,6 +1512,21 @@
       ]
     },
     {
+      "id": "FarraPlay.py",
+      "name": "Farra Play",
+      "logo": "https://i.imgur.com/bXWzstH.png",
+      "categories": [
+        "music"
+      ],
+      "country": "PY",
+      "streams": [
+        {
+          "url": "https://stream.farra.com.py/live/farra_low.m3u8",
+          "quality": "576p"
+        }
+      ]
+    },
+    {
       "id": "FIFAPlus.uk",
       "name": "FIFA+",
       "logo": "https://upload.wikimedia.org/wikipedia/commons/9/9c/FIFA%2B_%282025%29.svg",
@@ -1525,6 +1591,49 @@
       ]
     },
     {
+      "id": "HTV.us",
+      "name": "HTV",
+      "logo": "https://i.imgur.com/NlKFNHS.png",
+      "categories": [
+        "music"
+      ],
+      "country": "US",
+      "streams": [
+        {
+          "url": "https://streaming.onnethn.com/HTV/playlist.m3u8",
+          "quality": "720p"
+        }
+      ]
+    },
+    {
+      "id": "iCarly.us",
+      "name": "iCarly",
+      "logo": "https://images.pluto.tv/channels/620ff46e0a576e0007dc2f89/colorLogoSVG.svg",
+      "categories": [
+        "series"
+      ],
+      "country": "US",
+      "streams": [
+        {
+          "url": "https://jmp2.uk/plu-620ff0a01f9e8700076c6f9d.m3u8"
+        }
+      ]
+    },
+    {
+      "id": "Investiga.us",
+      "name": "Investiga",
+      "logo": "https://images.pluto.tv/channels/5cf96b8f4f1ca3f0629f4bf1/colorLogoSVG.svg",
+      "categories": [
+        "series"
+      ],
+      "country": "US",
+      "streams": [
+        {
+          "url": "https://jmp2.uk/plu-5dcde27ffae9520009c0c75a.m3u8"
+        }
+      ]
+    },
+    {
       "id": "ItelTVCanal2.ar",
       "name": "Itel TV Canal 2",
       "logo": "https://i.imgur.com/OxmpRDx.png",
@@ -1535,6 +1644,20 @@
       "streams": [
         {
           "url": "https://proxystream.iteltv.com.ar/output/iteltv/playlist.m3u8"
+        }
+      ]
+    },
+    {
+      "id": "KenanKel.us",
+      "name": "Kenan & Kel",
+      "logo": "https://images.pluto.tv/channels/5ffcc5130fd98c0007f2e216/colorLogoSVG.svg",
+      "categories": [
+        "series"
+      ],
+      "country": "US",
+      "streams": [
+        {
+          "url": "https://jmp2.uk/plu-5fcea93ffcf94500071c4b2f.m3u8"
         }
       ]
     },
@@ -1563,6 +1686,21 @@
         {
           "url": "https://mdstrm.com/live-stream-playlist/68b74fd1d6512526f1f7c75a.m3u8",
           "quality": "1080p"
+        }
+      ]
+    },
+    {
+      "id": "LaKalle.co",
+      "name": "La Kalle",
+      "logo": "https://www.tdtparatodos.tv/sites/default/files/la_kalle.png",
+      "categories": [
+        "music"
+      ],
+      "country": "CO",
+      "streams": [
+        {
+          "url": "https://mdstrm.com/live-stream-playlist/58d191f07290fbb058025843.m3u8",
+          "quality": "720p"
         }
       ]
     },
@@ -1619,6 +1757,25 @@
       "streams": [
         {
           "url": "https://vivo.solumedia.com:19360/masfm/masfm.m3u8",
+          "quality": "720p"
+        }
+      ]
+    },
+    {
+      "id": "MasMusicaFM.co",
+      "name": "Más Música FM",
+      "logo": "https://i.imgur.com/tCg7owd.png",
+      "categories": [
+        "music"
+      ],
+      "country": "CO",
+      "streams": [
+        {
+          "url": "https://movil.ejeserver.com/live/masmusica.m3u8",
+          "quality": "720p"
+        },
+        {
+          "url": "https://video.ejeserver.com/live/masmusica.m3u8",
           "quality": "720p"
         }
       ]
@@ -1683,6 +1840,78 @@
       ]
     },
     {
+      "id": "MTVBiggestPop.us",
+      "name": "MTV Biggest Pop",
+      "logo": "https://images.pluto.tv/channels/6047fbdbbb776a0007e7f2ff/colorLogoSVG.svg",
+      "categories": [
+        "music"
+      ],
+      "country": "US",
+      "streams": [
+        {
+          "url": "https://jmp2.uk/plu-6047fbdbbb776a0007e7f2ff.m3u8",
+          "quality": "1080p"
+        },
+        {
+          "url": "https://jmp2.uk/plu-65410176770cf1000866bf31.m3u8",
+          "quality": "1080p"
+        }
+      ]
+    },
+    {
+      "id": "MTVClassic.us",
+      "name": "MTV Classic",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/10/MTV_Classic_US.svg/960px-MTV_Classic_US.svg.png",
+      "categories": [
+        "music"
+      ],
+      "country": "US",
+      "streams": [
+        {
+          "url": "https://jmp2.uk/plu-66a01dcb8561260008b0a41d.m3u8",
+          "quality": "720p"
+        },
+        {
+          "url": "https://jmp2.uk/plu-654100b4bdf3cf0008aa49c7.m3u8",
+          "quality": "720p"
+        }
+      ]
+    },
+    {
+      "id": "MTVFlowLatino.us",
+      "name": "MTV Flow Latino",
+      "logo": "https://images.pluto.tv/channels/62b218fc511d4b00070ddc0c/colorLogoSVG.svg",
+      "categories": [
+        "music"
+      ],
+      "country": "US",
+      "streams": [
+        {
+          "url": "https://jmp2.uk/plu-62b218fc511d4b00070ddc0c.m3u8",
+          "quality": "720p"
+        },
+        {
+          "url": "https://jmp2.uk/plu-5d3609cd6a6c78d7672f2a81.m3u8",
+          "quality": "720p"
+        }
+      ]
+    },
+    {
+      "id": "MTVTeenMom.us",
+      "name": "MTV Teen Mom",
+      "logo": "https://images.pluto.tv/channels/620fd9f4afb9a80007a9c6d5/colorLogoSVG.svg",
+      "categories": [
+        "series"
+      ],
+      "country": "US",
+      "streams": [
+        {
+          "url": "https://jmp2.uk/plu-620fd9f4afb9a80007a9c6d5.m3u8",
+          "quality": "720p"
+        }
+      ]
+    },
+    {
       "id": "MultivisionFederal.ar",
       "name": "Multivision Federal",
       "logo": "https://i.imgur.com/jX0lqy3.png",
@@ -1719,6 +1948,20 @@
         {
           "url": "https://appletree-mytime-samsungmexico.amagi.tv/playlist.m3u8",
           "quality": "720p"
+        }
+      ]
+    },
+    {
+      "id": "NCIS.us",
+      "name": "NCIS",
+      "logo": "https://images.pluto.tv/channels/63eb9fdda995710008991c54/colorLogoSVG.svg",
+      "categories": [
+        "series"
+      ],
+      "country": "US",
+      "streams": [
+        {
+          "url": "https://jmp2.uk/plu-63eb947c4e83e70008ab877b.m3u8"
         }
       ]
     },
@@ -1799,6 +2042,20 @@
       "streams": []
     },
     {
+      "id": "Numeros.us",
+      "name": "Números",
+      "logo": "https://images.pluto.tv/channels/67f960680072d6b187a0682e/colorLogoSVG_1747415110533.svg",
+      "categories": [
+        "series"
+      ],
+      "country": "US",
+      "streams": [
+        {
+          "url": "https://jmp2.uk/plu-67f960680072d6b187a0682e.m3u8"
+        }
+      ]
+    },
+    {
       "id": "Pakapaka.ar",
       "name": "Pakapaka",
       "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0b/Paka-Paka-2025.svg/1920px-Paka-Paka-2025.svg.png",
@@ -1839,6 +2096,20 @@
       "streams": [
         {
           "url": "https://jmp2.uk/plu-5dfcde52d28b09000a42d7a2.m3u8"
+        }
+      ]
+    },
+    {
+      "id": "PlutoTVAventura.us",
+      "name": "Pluto TV Aventura",
+      "logo": "https://images.pluto.tv/channels/5ddc266f80e3550009136843/colorLogoSVG.svg",
+      "categories": [
+        "series"
+      ],
+      "country": "US",
+      "streams": [
+        {
+          "url": "https://jmp2.uk/plu-5ddc266f80e3550009136843.m3u8"
         }
       ]
     },
@@ -2082,6 +2353,34 @@
       ]
     },
     {
+      "id": "PlutoTVDramasCoreanos.us",
+      "name": "Pluto TV Dramas Coreanos",
+      "logo": "https://images.pluto.tv/channels/6185a9a88b2ce30007de5128/colorLogoSVG_1765467371603.svg",
+      "categories": [
+        "series"
+      ],
+      "country": "US",
+      "streams": [
+        {
+          "url": "https://jmp2.uk/plu-6185a9a88b2ce30007de5128.m3u8"
+        }
+      ]
+    },
+    {
+      "id": "PlutoTVDramasCoreanosTeen.us",
+      "name": "Pluto TV Dramas Coreanos Teen",
+      "logo": "https://images.pluto.tv/channels/6661d5424b10960008599fa3/colorLogoSVG_1765467438253.svg",
+      "categories": [
+        "series"
+      ],
+      "country": "US",
+      "streams": [
+        {
+          "url": "https://jmp2.uk/plu-6661d5424b10960008599fa3.m3u8"
+        }
+      ]
+    },
+    {
       "id": "PlutoTVEstrellasdeAccion.us",
       "name": "Pluto TV Estrellas de Acción",
       "logo": "https://i.imgur.com/GVOYX4L.png",
@@ -2097,6 +2396,62 @@
       ]
     },
     {
+      "id": "PlutoTVNovelas.us",
+      "name": "Pluto TV Novelas",
+      "logo": "https://images.pluto.tv/channels/5f512365abe1f50007d3ff56/colorLogoSVG.svg",
+      "categories": [
+        "series"
+      ],
+      "country": "US",
+      "streams": [
+        {
+          "url": "https://jmp2.uk/plu-5dcde0cc2efd2700090b7ff4.m3u8"
+        }
+      ]
+    },
+    {
+      "id": "PlutoTVNovelasdeMexico.us",
+      "name": "Pluto TV Novelas de México",
+      "logo": "https://images.pluto.tv/channels/6474a7958e3c0a0008b97cae/colorLogoSVG_1765475296297.svg",
+      "categories": [
+        "series"
+      ],
+      "country": "US",
+      "streams": [
+        {
+          "url": "https://jmp2.uk/plu-6474a7958e3c0a0008b97cae.m3u8"
+        }
+      ]
+    },
+    {
+      "id": "PlutoTVNovelasdeOtrosContinentes.us",
+      "name": "Pluto TV Novelas de Otros Continentes",
+      "logo": "https://images.pluto.tv/channels/686eed4c677f2f98b4a1ccd4/colorLogoSVG_1765466599084.svg",
+      "categories": [
+        "series"
+      ],
+      "country": "US",
+      "streams": [
+        {
+          "url": "https://jmp2.uk/plu-686eed4c677f2f98b4a1ccd4.m3u8"
+        }
+      ]
+    },
+    {
+      "id": "PlutoTVNovelasdeVenezuela.us",
+      "name": "Pluto TV Novelas de Venezuela",
+      "logo": "https://images.pluto.tv/channels/6474a86917f5e100089a0c1c/colorLogoSVG_1765471713312.svg",
+      "categories": [
+        "series"
+      ],
+      "country": "US",
+      "streams": [
+        {
+          "url": "https://jmp2.uk/plu-6474a86917f5e100089a0c1c.m3u8"
+        }
+      ]
+    },
+    {
       "id": "PlutoTVNuestroCine.us",
       "name": "Pluto TV Nuestro Cine",
       "logo": "https://images.pluto.tv/channels/5defde6d6c07b50009cf0757/colorLogoSVG.svg",
@@ -2108,6 +2463,148 @@
       "streams": [
         {
           "url": "https://jmp2.uk/plu-5defde6d6c07b50009cf0757.m3u8"
+        }
+      ]
+    },
+    {
+      "id": "PlutoTVSciFi.us",
+      "name": "Pluto TV Sci-Fi",
+      "logo": "https://images.pluto.tv/channels/66166cb1307fa30008f275e7/colorLogoSVG.svg",
+      "categories": [
+        "series",
+        "movies"
+      ],
+      "country": "US",
+      "streams": [
+        {
+          "url": "https://jmp2.uk/plu-5f2817d3d7573a00080f9175.m3u8"
+        }
+      ]
+    },
+    {
+      "id": "PlutoTVSeries.us",
+      "name": "Pluto TV Series",
+      "logo": "https://images.pluto.tv/channels/5dcde1317578340009b751d0/colorLogoSVG.svg",
+      "categories": [
+        "series"
+      ],
+      "country": "US",
+      "streams": [
+        {
+          "url": "https://jmp2.uk/plu-5dcde1317578340009b751d0.m3u8"
+        }
+      ]
+    },
+    {
+      "id": "PlutoTVSeriesdeAccion.us",
+      "name": "Pluto TV Series de Acción",
+      "logo": "https://images.pluto.tv/channels/6479ff1c17f5e10008ad2797/colorLogoSVG.svg",
+      "categories": [
+        "series"
+      ],
+      "country": "US",
+      "streams": [
+        {
+          "url": "https://jmp2.uk/plu-6479ff1c17f5e10008ad2797.m3u8"
+        }
+      ]
+    },
+    {
+      "id": "PlutoTVSeriesdeComedia.us",
+      "name": "Pluto TV Series de Comedia",
+      "logo": "https://images.pluto.tv/channels/655f626d57fe4a00085c7c3e/colorLogoSVG.svg",
+      "categories": [
+        "series"
+      ],
+      "country": "US",
+      "streams": [
+        {
+          "url": "https://jmp2.uk/plu-655f626d57fe4a00085c7c3e.m3u8"
+        }
+      ]
+    },
+    {
+      "id": "PlutoTVSeriesdeCrimen.us",
+      "name": "Pluto TV Series de Crimen",
+      "logo": "https://images.pluto.tv/channels/655f62ff954b020008c91ec6/colorLogoSVG.svg",
+      "categories": [
+        "series"
+      ],
+      "country": "US",
+      "streams": [
+        {
+          "url": "https://jmp2.uk/plu-655f62ff954b020008c91ec6.m3u8"
+        }
+      ]
+    },
+    {
+      "id": "PlutoTVSeriesdeDrama.us",
+      "name": "Pluto TV Series de Drama",
+      "logo": "https://images.pluto.tv/channels/655f636d954b020008c93299/colorLogoSVG_1765466171343.svg",
+      "categories": [
+        "series"
+      ],
+      "country": "US",
+      "streams": [
+        {
+          "url": "https://jmp2.uk/plu-655f636d954b020008c93299.m3u8"
+        }
+      ]
+    },
+    {
+      "id": "PlutoTVSeriesdeOtrosContinentes.us",
+      "name": "Pluto TV Series de Otros Continentes",
+      "logo": "https://images.pluto.tv/channels/6806d570c178637410ae4962/colorLogoSVG_1765466496602.svg",
+      "categories": [
+        "series"
+      ],
+      "country": "US",
+      "streams": [
+        {
+          "url": "https://jmp2.uk/plu-6806d570c178637410ae4962.m3u8"
+        }
+      ]
+    },
+    {
+      "id": "PlutoTVSeriesdeSciFi.us",
+      "name": "Pluto TV Series de Sci-Fi",
+      "logo": "https://images.pluto.tv/channels/65662f8a2c46f300088a84cc/colorLogoSVG.svg",
+      "categories": [
+        "series"
+      ],
+      "country": "US",
+      "streams": [
+        {
+          "url": "https://jmp2.uk/plu-65662f8a2c46f300088a84cc.m3u8"
+        }
+      ]
+    },
+    {
+      "id": "PlutoTVSeriesLatinas.us",
+      "name": "Pluto TV Series Latinas",
+      "logo": "https://images.pluto.tv/channels/5dd837642c6e9300098ad484/colorLogoSVG.svg",
+      "categories": [
+        "series"
+      ],
+      "country": "US",
+      "streams": [
+        {
+          "url": "https://jmp2.uk/plu-5dd837642c6e9300098ad484.m3u8"
+        }
+      ]
+    },
+    {
+      "id": "POPWorldTV.es",
+      "name": "POP World TV",
+      "logo": "https://i.imgur.com/LQB6G3s.jpg",
+      "categories": [
+        "music"
+      ],
+      "country": "ES",
+      "streams": [
+        {
+          "url": "https://janus.xpbroadcasting.com:8443/hls/popworld.m3u8",
+          "quality": "720p"
         }
       ]
     },
@@ -2236,6 +2733,25 @@
       ]
     },
     {
+      "id": "RadioRumbaTV.pe",
+      "name": "Radio Rumba TV",
+      "logo": "https://i.imgur.com/BYcxI03.png",
+      "categories": [
+        "music"
+      ],
+      "country": "PE",
+      "streams": [
+        {
+          "url": "https://live-evg7.tv360.bitel.com.pe/bitel/rumba/playlist.m3u8",
+          "quality": "720p"
+        },
+        {
+          "url": "https://tv.sistemasandinos.org/rumbatv/video.m3u8",
+          "quality": "720p"
+        }
+      ]
+    },
+    {
       "id": "RadioSublimeGraciaTV.ar",
       "name": "Radio Sublime Gracia TV",
       "logo": "https://i.ibb.co/P9jgTz4/c49b986afb751882bcbee57f9c9b20d7-350x210.png",
@@ -2309,6 +2825,21 @@
         {
           "url": "https://rmtv.akamaized.net/hls/live/2043153/rmtv-es-web/master.m3u8",
           "quality": "726p"
+        }
+      ]
+    },
+    {
+      "id": "RetromusicaTelevision.cl",
+      "name": "Retromúsica TV",
+      "logo": "https://cdn.m3u.cl/logo/1765_Retromusica_Television.png",
+      "categories": [
+        "music"
+      ],
+      "country": "CL",
+      "streams": [
+        {
+          "url": "https://vdochile.com:3864/stream/play.m3u8",
+          "quality": "720p"
         }
       ]
     },
@@ -2425,10 +2956,20 @@
         "religious"
       ],
       "country": "AR",
+      "streams": []
+    },
+    {
+      "id": "SolMusica.es",
+      "name": "Sol Música",
+      "logo": "https://i.imgur.com/rbJrmPw.png",
+      "categories": [
+        "music"
+      ],
+      "country": "ES",
       "streams": [
         {
-          "url": "https://tv.streamcasthd.com:3536/live/siontvlive.m3u8",
-          "quality": "1080p"
+          "url": "https://d2glyu450vvghm.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-21u4g5cjglv02/sm.m3u8",
+          "quality": "720p"
         }
       ]
     },
@@ -2441,6 +2982,25 @@
       "streams": [
         {
           "url": "https://stmv6.voxtvhd.com.br/solivetv/solivetv/playlist.m3u8"
+        }
+      ]
+    },
+    {
+      "id": "SoloBailalo.cl",
+      "name": "Solo Báilalo",
+      "logo": "https://i.imgur.com/SImJE7c.png",
+      "categories": [
+        "music"
+      ],
+      "country": "CL",
+      "streams": [
+        {
+          "url": "https://5ff3d9babae13.streamlock.net/8000/8000/playlist.m3u8",
+          "quality": "480p"
+        },
+        {
+          "url": "https://5ff3d9babae13.streamlock.net/8016/8016/playlist.m3u8",
+          "quality": "480p"
         }
       ]
     },
@@ -2469,6 +3029,20 @@
       "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/SpaceLogo.svg/960px-SpaceLogo.svg.png",
       "categories": [],
       "country": "AR"
+    },
+    {
+      "id": "StarTrek.us",
+      "name": "Star Trek",
+      "logo": "https://images.pluto.tv/channels/5efbd39f8c4ce900075d7698/colorLogoSVG.svg",
+      "categories": [
+        "series"
+      ],
+      "country": "US",
+      "streams": [
+        {
+          "url": "https://jmp2.uk/plu-5ec5761aabe4690007f6e047.m3u8"
+        }
+      ]
     },
     {
       "id": "T5Satelital.ar",
@@ -2597,6 +3171,20 @@
       "streams": []
     },
     {
+      "id": "TheNewDetectives.us",
+      "name": "The New Detectives",
+      "logo": "https://images.pluto.tv/channels/62bdabbc5611f2000761ca30/colorLogoSVG.svg",
+      "categories": [
+        "series"
+      ],
+      "country": "US",
+      "streams": [
+        {
+          "url": "https://jmp2.uk/plu-5ea71d48af1d0b0007d837f4.m3u8"
+        }
+      ]
+    },
+    {
       "id": "TIVTelevision.ar",
       "name": "TIV Television",
       "logo": "https://i.imgur.com/gsgXGEj.png",
@@ -2626,6 +3214,21 @@
         "sports"
       ],
       "country": "AR"
+    },
+    {
+      "id": "TurboMixRadioTV.pe",
+      "name": "Turbo Mix Radio TV",
+      "logo": "https://i.imgur.com/AsdBQa3.png",
+      "categories": [
+        "music"
+      ],
+      "country": "PE",
+      "streams": [
+        {
+          "url": "https://live-evg11.tv360.bitel.com.pe/bitel/turbomixSRT/playlist.m3u8",
+          "quality": "720p"
+        }
+      ]
     },
     {
       "id": "TVCanal72.ar",
@@ -2686,12 +3289,7 @@
         "general"
       ],
       "country": "AR",
-      "streams": [
-        {
-          "url": "https://ca.centaurychile.com:2443/hls/mediospublicos.m3u8",
-          "quality": "720p"
-        }
-      ]
+      "streams": []
     },
     {
       "id": "TVSolidaria.ar",
@@ -2710,6 +3308,21 @@
       ],
       "country": "AR",
       "streams": []
+    },
+    {
+      "id": "TVOMIX.es",
+      "name": "TVOMIX",
+      "logo": "https://ugc.production.linktr.ee/7ef61237-c46d-456b-afe3-a42ef49a979e_Mejorado2.png",
+      "categories": [
+        "music"
+      ],
+      "country": "ES",
+      "streams": [
+        {
+          "url": "https://cloud.tvomix.com/TVOMIX/index.m3u8",
+          "quality": "1080p"
+        }
+      ]
     },
     {
       "id": "TyCSports.ar",
@@ -2781,6 +3394,143 @@
         {
           "url": "https://cloud.tvomix.com/URBANMIX/index.m3u8",
           "quality": "720p"
+        }
+      ]
+    },
+    {
+      "id": "VenusMedia.py",
+      "name": "Venus Media",
+      "logo": "https://i.imgur.com/XwmUbfp.png",
+      "categories": [
+        "music"
+      ],
+      "country": "PY",
+      "streams": [
+        {
+          "url": "https://tigocloud.desdeparaguay.net/venusmedia/venusmedia/playlist.m3u8",
+          "quality": "1080p"
+        }
+      ]
+    },
+    {
+      "id": "Vevo80s.us",
+      "name": "Vevo '80s",
+      "logo": "https://images.pluto.tv/channels/5fd7b8bf927e090007685853/featuredImage.jpg",
+      "categories": [
+        "music"
+      ],
+      "country": "US",
+      "streams": [
+        {
+          "url": "https://jmp2.uk/plu-5fd7b8bf927e090007685853.m3u8"
+        },
+        {
+          "url": "https://d3svsvgc81yfe1.cloudfront.net/Vevo_80s.m3u8",
+          "quality": "1080p"
+        }
+      ]
+    },
+    {
+      "id": "Vevo90s.us",
+      "name": "Vevo '90s",
+      "logo": "https://images.pluto.tv/channels/5fd7bb1f86d94a000796e2c2/featuredImage.jpg",
+      "categories": [
+        "music"
+      ],
+      "country": "US",
+      "streams": [
+        {
+          "url": "https://jmp2.uk/plu-5fd7bb1f86d94a000796e2c2.m3u8"
+        },
+        {
+          "url": "https://d29u7uq3k6xqk0.cloudfront.net/Vevo_90s.m3u8",
+          "quality": "1080p"
+        }
+      ]
+    },
+    {
+      "id": "Vevo2K.us",
+      "name": "Vevo 2K",
+      "logo": "https://images.pluto.tv/channels/5fd7bca3e0a4ee0007a38e8c/featuredImage.jpg",
+      "categories": [
+        "music"
+      ],
+      "country": "US",
+      "streams": [
+        {
+          "url": "https://jmp2.uk/plu-5fd7bca3e0a4ee0007a38e8c.m3u8"
+        },
+        {
+          "url": "https://d3150hggbcolbo.cloudfront.net/Vevo_2K.m3u8",
+          "quality": "1080p"
+        }
+      ]
+    },
+    {
+      "id": "VevoHipHop.us",
+      "name": "Vevo Hip Hop",
+      "logo": "https://i.imgur.com/Lbc9cYw.png",
+      "categories": [
+        "music"
+      ],
+      "country": "US",
+      "streams": [
+        {
+          "url": "https://d3vgs3ro3x6v8a.cloudfront.net/Vevo_Hip_Hop.m3u8",
+          "quality": "1080p"
+        }
+      ]
+    },
+    {
+      "id": "VevoLatino.us",
+      "name": "Vevo Latino",
+      "logo": "https://i.imgur.com/D7SwmuB.png",
+      "categories": [
+        "music"
+      ],
+      "country": "US",
+      "streams": [
+        {
+          "url": "https://amg00056-amg00056c13-rakuten-es-3246.playouts.now.amagi.tv/playlist.m3u8",
+          "quality": "1080p"
+        },
+        {
+          "url": "https://d1vgg34wqvwdqj.cloudfront.net/Vevo_Latino.m3u8",
+          "quality": "1080p"
+        }
+      ]
+    },
+    {
+      "id": "VevoPop.us",
+      "name": "Vevo Pop",
+      "logo": "https://i.imgur.com/dZHktKR.png",
+      "categories": [
+        "music"
+      ],
+      "country": "US",
+      "streams": [
+        {
+          "url": "https://amg00056-amg00056c9-rakuten-fr-3243.playouts.now.amagi.tv/playlist/amg00056-vevotvfast-vevopopfr-rakutenfr/playlist.m3u8",
+          "quality": "1080p"
+        },
+        {
+          "url": "https://amg00056-amg00056c6-rakuten-uk-3235.playouts.now.amagi.tv/playlist.m3u8",
+          "quality": "1080p"
+        }
+      ]
+    },
+    {
+      "id": "VevoRetroRock.us",
+      "name": "Vevo Retro Rock",
+      "logo": "https://i.imgur.com/H1Aap4E.png",
+      "categories": [
+        "music"
+      ],
+      "country": "US",
+      "streams": [
+        {
+          "url": "https://d2hdqrshyzxswl.cloudfront.net/Vevo_Retro_Rock.m3u8",
+          "quality": "1080p"
         }
       ]
     },
@@ -2893,6 +3643,25 @@
         {
           "url": "https://stmv6.voxtvhd.com.br/cineterror/cineterror/playlist.m3u8",
           "referrer": "https://xtrematv.com/?p=1456"
+        }
+      ]
+    },
+    {
+      "id": "YoMTV.us",
+      "name": "Yo! MTV",
+      "logo": "https://images.pluto.tv/channels/654102ed770cf1000866c307/colorLogoSVG.svg",
+      "categories": [
+        "music"
+      ],
+      "country": "US",
+      "streams": [
+        {
+          "url": "https://jmp2.uk/plu-654102ed770cf1000866c307.m3u8",
+          "quality": "1080p"
+        },
+        {
+          "url": "https://jmp2.uk/plu-5d14fc31252d35decbc4080b.m3u8",
+          "quality": "1080p"
         }
       ]
     }

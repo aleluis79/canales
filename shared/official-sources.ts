@@ -17,6 +17,13 @@ export const OFFICIAL_SOURCES: Record<string, PlaybackSource[]> = {
       url: 'https://livetrx01.vodgc.net/eltrecetv/index.m3u8',
     },
   ],
+  'Telefe.ar': [
+    {
+      kind: 'youtube',
+      label: 'YouTube oficial · Telefe Noticias',
+      channelId: 'UChxGASjdNEYHhVKpl667Huw',
+    },
+  ],
   'TelevisionPublica.ar': [
     {
       kind: 'youtube',
@@ -126,6 +133,37 @@ export const DISPLAY_NAMES: Record<string, string> = {
   'beINSPORTSXTRAenEspanol.us': 'beIN SPORTS XTRA en Español',
   'AztecaDeportesNetwork.mx': 'Azteca Deportes',
   'RealMadridTV.es': 'Real Madrid TV',
+  // Música
+  'VevoLatino.us': 'Vevo Latino',
+  'MTVFlowLatino.us': 'MTV Flow Latino',
+  'Bandamax.mx': 'Bandamax',
+  'HTV.us': 'HTV',
+  'LaKalle.co': 'La Kalle',
+  'MasMusicaFM.co': 'Más Música FM',
+  'RadioRumbaTV.pe': 'Radio Rumba TV',
+  'TurboMixRadioTV.pe': 'Turbo Mix Radio TV',
+  'FarraPlay.py': 'Farra Play',
+  'E40.py': 'E40',
+  'VenusMedia.py': 'Venus Media',
+  'SoloBailalo.cl': 'Solo Báilalo',
+  'Vevo80s.us': "Vevo '80s",
+  'Vevo90s.us': "Vevo '90s",
+  'Vevo2K.us': 'Vevo 2K',
+  'VevoPop.us': 'Vevo Pop',
+  'VevoRetroRock.us': 'Vevo Retro Rock',
+  'VevoHipHop.us': 'Vevo Hip Hop',
+  'MTVClassic.us': 'MTV Classic',
+  'MTVBiggestPop.us': 'MTV Biggest Pop',
+  'YoMTV.us': 'Yo! MTV',
+  'ClubbingTV.us': 'Clubbing TV',
+  'SolMusica.es': 'Sol Música',
+  'POPWorldTV.es': 'POP World TV',
+  'TVOMIX.es': 'TVOMIX',
+  'RetromusicaTelevision.cl': 'Retromúsica TV',
+  // Series
+  'PlutoTVSeriesdeAccion.us': 'Pluto TV Series de Acción',
+  'PlutoTVNovelasdeMexico.us': 'Pluto TV Novelas de México',
+  'Numeros.us': 'Números',
 }
 
 /** Channels that only exist because they have a curated official source. */
