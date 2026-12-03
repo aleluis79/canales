@@ -66,6 +66,9 @@ export function PlayerOverlay({
   const [controlsVisible, setControlsVisible] = useState(true)
   const [youtubeVideoId, setYoutubeVideoId] = useState<string | null>(null)
   const [youtubeError, setYoutubeError] = useState<string | null>(null)
+  // The broadcaster can disable the official embed; in that case we play the
+  // proxied HLS manifest through hls.js instead of the iframe.
+  const [youtubeFallback, setYoutubeFallback] = useState(false)
   const hideTimer = useRef<number | null>(null)
 
   const clearHideTimer = useCallback(() => {
@@ -95,6 +98,7 @@ export function PlayerOverlay({
     setError(null)
     setLoading(channel.sources[activeIndex]?.kind === 'hls')
     setControlsVisible(true)
+    setYoutubeFallback(false)
   }, [activeIndex, channel.id, channel.sources])
 
   useEffect(() => {
@@ -105,12 +109,18 @@ export function PlayerOverlay({
 
     setYoutubeVideoId(null)
     setYoutubeError(null)
+    setYoutubeFallback(false)
 
     fetchYouTubeLive(channelId)
       .then((live) => {
         if (!alive) return
-        if (live?.videoId) setYoutubeVideoId(live.videoId)
-        else setYoutubeError('La transmisión en vivo no está disponible en este momento.')
+        if (!live?.videoId) {
+          setYoutubeError('La transmisión en vivo no está disponible en este momento.')
+        } else if (live.playableInEmbed === false) {
+          setYoutubeFallback(true)
+        } else {
+          setYoutubeVideoId(live.videoId)
+        }
       })
 
     return () => {
@@ -165,17 +175,29 @@ export function PlayerOverlay({
 
   useEffect(() => {
     const video = videoRef.current
-    if (!video || source?.kind !== 'hls' || !source.url) return
+    if (!video) return
+
+    const hlsFallback = source?.kind === 'youtube' && youtubeFallback
+    if (source?.kind !== 'hls' && !hlsFallback) return
 
     setError(null)
     setLoading(true)
 
-    const direct = source.url
-    const proxied = proxyUrlFor(source)
+    // For a YouTube source that cannot be embedded, our own `/live` endpoint
+    // resolves the current manifest and rewrites its segments through `/proxy`.
+    const direct = hlsFallback
+      ? `/live/${encodeURIComponent(channel.id)}/stream.m3u8`
+      : source?.url
+    if (!direct) return
+
+    const proxied = source?.kind === 'hls' ? proxyUrlFor(source) : direct
     // Default to the proxy: some CDNs only send CORS headers on the master
     // playlist and block segments requested from the browser. `proxy: false`
     // opts a source into direct playback.
-    const candidates = source.proxy === false ? [direct, proxied] : [proxied, direct]
+    const candidates =
+      source?.kind === 'hls' && source.proxy !== false
+        ? [proxied, direct]
+        : [direct]
 
     let index = 0
     let hls: Hls | null = null
@@ -276,7 +298,7 @@ export function PlayerOverlay({
       video.removeAttribute('src')
       video.load()
     }
-  }, [source, activeIndex, channel.sources, attempt])
+  }, [source, activeIndex, channel.id, channel.sources, attempt, youtubeFallback])
 
   const toggleFullscreen = () => {
     const element = playerRef.current
@@ -372,7 +394,7 @@ export function PlayerOverlay({
             controlsVisible ? '' : 'cursor-none',
           ].join(' ')}
         >
-          {source?.kind === 'youtube' && source.channelId ? (
+          {source?.kind === 'youtube' && source.channelId && !youtubeFallback ? (
             youtubeVideoId ? (
               <iframe
                 key={youtubeVideoId}
@@ -417,7 +439,8 @@ export function PlayerOverlay({
                 <span className="text-xs text-zinc-400">Buscando la señal en vivo…</span>
               </div>
             )
-          ) : source?.kind === 'hls' ? (
+          ) : source?.kind === 'hls' ||
+            (source?.kind === 'youtube' && youtubeFallback) ? (
             <>
               <video
                 ref={videoRef}
@@ -504,7 +527,9 @@ export function PlayerOverlay({
             {isPublic
               ? 'Fuente pública: puede fallar o estar geobloqueada'
               : source?.kind === 'youtube'
-                ? 'Reproducido con el reproductor oficial de YouTube'
+                ? youtubeFallback
+                  ? 'Reproducido vía proxy HLS: el canal no permite el embed'
+                  : 'Reproducido con el reproductor oficial de YouTube'
                 : 'Señal HLS oficial del canal'}
           </span>
           {external && (

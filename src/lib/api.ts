@@ -39,6 +39,7 @@ export interface YouTubeLiveResponse {
   channelId: string
   videoId: string
   embedUrl: string
+  playableInEmbed: boolean
 }
 
 export async function fetchYouTubeLive(

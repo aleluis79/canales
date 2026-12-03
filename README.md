@@ -33,7 +33,7 @@ Jellyfin, Kodi o TiviMate.
 
 - **Frontend:** React + TypeScript + Vite + Tailwind CSS
 - **Reproductor:** `hls.js` para HLS y el embed oficial de YouTube para señales que
-  solo emiten ahí
+  solo emiten ahí. Si el canal deshabilita el embed, la web usa el HLS proxeado
 - **Backend:** Hono sobre Node
   - `/api/channels` — catálogo + fuentes oficiales y públicas
   - `/api/status` — resultado del último health-check
@@ -288,10 +288,10 @@ estado. Se puede programar con cron:
 - **Fútbol premium:** la Liga Profesional y las copas internacionales se ven por
   DSports, TNT Sports y ESPN Premium, que requieren suscripción.
 - **DRM:** no se intenta evadir DRM.
-- **YouTube:** en la web se usa el embed oficial; si el canal lo deshabilita,
-  queda el enlace "Abrir en el sitio oficial". En Jellyfin se usa el HLS extraído
-  del vivo, que puede fallar si YouTube cambia su API o si el canal no está
-  transmitiendo.
+- **YouTube:** en la web se usa el embed oficial; si el canal lo deshabilita
+  (como Telefe Noticias), se reproduce el HLS extraído y proxeado. En Jellyfin
+  también se usa ese HLS, que puede fallar si YouTube cambia su API o si el canal
+  no está transmitiendo.
 - **Proxy:** pensado para uso personal/local. Si lo exponés a internet, agregá
   autenticación y rate limiting.
 

@@ -330,13 +330,18 @@ app.get('/api/youtube/:channelId', async (c) => {
     return c.json({ error: 'Canal de YouTube inválido' }, 400)
   }
 
-  const videoId = await resolveYouTubeVideo(channelId)
-  if (!videoId) {
+  const live = await resolveYouTubeVideo(channelId)
+  if (!live) {
     return c.json({ error: 'Sin transmisión en vivo' }, 404)
   }
 
   return c.json(
-    { channelId, videoId, embedUrl: `https://www.youtube.com/embed/${videoId}` },
+    {
+      channelId,
+      videoId: live.videoId,
+      embedUrl: `https://www.youtube.com/embed/${live.videoId}`,
+      playableInEmbed: live.playableInEmbed,
+    },
     200,
     { 'cache-control': 'no-store' },
   )

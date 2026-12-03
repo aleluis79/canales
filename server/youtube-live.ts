@@ -24,6 +24,8 @@ export interface YouTubeLive {
   videoId: string
   /** Direct HLS master playlist URL, signed for the server's IP. */
   manifestUrl: string
+  /** False when the broadcaster disabled the official YouTube embed. */
+  playableInEmbed: boolean
   resolvedAt: number
 }
 
@@ -31,6 +33,7 @@ interface PlayerResponse {
   playabilityStatus?: {
     status?: string
     liveStreamability?: unknown
+    playableInEmbed?: boolean
   }
   videoDetails?: {
     videoId?: string
@@ -205,6 +208,9 @@ async function resolve(channelId: string): Promise<YouTubeLive | null> {
   return {
     videoId: page.videoId,
     manifestUrl,
+    // Some broadcasters disable embedding (e.g. Telefe Noticias). The web
+    // player then falls back to the proxied HLS manifest.
+    playableInEmbed: player.playabilityStatus?.playableInEmbed !== false,
     resolvedAt: Date.now(),
   }
 }
@@ -254,12 +260,21 @@ export async function resolveYouTubeLive(
   return resolveLiveChannel(channelId)
 }
 
+export interface YouTubeVideo {
+  videoId: string
+  playableInEmbed: boolean
+}
+
 /**
- * Returns the current live video ID for a channel, regardless of the
- * `YOUTUBE_HLS` setting. Used by the web player, which embeds YouTube's
- * official player instead of the HLS proxy.
+ * Returns the current live video and whether it can be embedded, regardless
+ * of the `YOUTUBE_HLS` setting. Used by the web player: it embeds YouTube's
+ * official player when possible and falls back to the HLS proxy otherwise.
  */
-export async function resolveYouTubeVideo(channelId: string): Promise<string | null> {
+export async function resolveYouTubeVideo(
+  channelId: string,
+): Promise<YouTubeVideo | null> {
   const live = await resolveLiveChannel(channelId)
-  return live?.videoId ?? null
+  return live
+    ? { videoId: live.videoId, playableInEmbed: live.playableInEmbed }
+    : null
 }
