@@ -209,12 +209,11 @@ async function resolve(channelId: string): Promise<YouTubeLive | null> {
   }
 }
 
-/** Returns the live HLS manifest for a YouTube channel, or `null` if offline. */
-export async function resolveYouTubeLive(
-  channelId: string,
-): Promise<YouTubeLive | null> {
-  if (!youtubeHlsEnabled()) return null
-
+/**
+ * Returns the current live stream of a YouTube channel, or `null` if offline.
+ * Cached so the web embed and the HLS proxy share a single resolution.
+ */
+async function resolveLiveChannel(channelId: string): Promise<YouTubeLive | null> {
   const now = Date.now()
   const cached = cache.get(channelId)
   if (cached && cached.expiresAt > now) return cached.value
@@ -245,4 +244,22 @@ export async function resolveYouTubeLive(
 
   pending.set(channelId, promise)
   return promise
+}
+
+/** Returns the live HLS manifest for a YouTube channel, or `null` if offline. */
+export async function resolveYouTubeLive(
+  channelId: string,
+): Promise<YouTubeLive | null> {
+  if (!youtubeHlsEnabled()) return null
+  return resolveLiveChannel(channelId)
+}
+
+/**
+ * Returns the current live video ID for a channel, regardless of the
+ * `YOUTUBE_HLS` setting. Used by the web player, which embeds YouTube's
+ * official player instead of the HLS proxy.
+ */
+export async function resolveYouTubeVideo(channelId: string): Promise<string | null> {
+  const live = await resolveLiveChannel(channelId)
+  return live?.videoId ?? null
 }

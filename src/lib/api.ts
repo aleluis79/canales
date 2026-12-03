@@ -34,3 +34,21 @@ export async function fetchEpg(): Promise<EpgFile | null> {
     return null
   }
 }
+
+export interface YouTubeLiveResponse {
+  channelId: string
+  videoId: string
+  embedUrl: string
+}
+
+export async function fetchYouTubeLive(
+  channelId: string,
+): Promise<YouTubeLiveResponse | null> {
+  try {
+    const res = await fetch(`/api/youtube/${encodeURIComponent(channelId)}`)
+    if (!res.ok) return null
+    return (await res.json()) as YouTubeLiveResponse
+  } catch {
+    return null
+  }
+}

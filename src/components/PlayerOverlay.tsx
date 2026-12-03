@@ -1,5 +1,6 @@
 import Hls, { ErrorTypes, Events } from 'hls.js'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { fetchYouTubeLive } from '../lib/api'
 import { currentProgram, formatTime, nextProgram } from '../lib/epg'
 import type { Channel, EpgProgram, PlaybackSource, SourceStatus } from '../lib/types'
 import {
@@ -22,14 +23,13 @@ interface PlayerOverlayProps {
   onNext: () => void
 }
 
-function youtubeEmbed(channelId: string): string {
+function youtubeEmbed(videoId: string): string {
   const params = new URLSearchParams({
-    channel: channelId,
     autoplay: '1',
     rel: '0',
-    modestbranding: '1',
+    playsinline: '1',
   })
-  return `https://www.youtube.com/embed/live_stream?${params.toString()}`
+  return `https://www.youtube.com/embed/${videoId}?${params.toString()}`
 }
 
 function proxyUrlFor(source: PlaybackSource): string {
@@ -64,6 +64,8 @@ export function PlayerOverlay({
   const [loading, setLoading] = useState(source?.kind === 'hls')
   const [attempt, setAttempt] = useState(0)
   const [controlsVisible, setControlsVisible] = useState(true)
+  const [youtubeVideoId, setYoutubeVideoId] = useState<string | null>(null)
+  const [youtubeError, setYoutubeError] = useState<string | null>(null)
   const hideTimer = useRef<number | null>(null)
 
   const clearHideTimer = useCallback(() => {
@@ -94,6 +96,27 @@ export function PlayerOverlay({
     setLoading(channel.sources[activeIndex]?.kind === 'hls')
     setControlsVisible(true)
   }, [activeIndex, channel.id, channel.sources])
+
+  useEffect(() => {
+    if (source?.kind !== 'youtube' || !source.channelId) return
+
+    const channelId = source.channelId
+    let alive = true
+
+    setYoutubeVideoId(null)
+    setYoutubeError(null)
+
+    fetchYouTubeLive(channelId)
+      .then((live) => {
+        if (!alive) return
+        if (live?.videoId) setYoutubeVideoId(live.videoId)
+        else setYoutubeError('La transmisión en vivo no está disponible en este momento.')
+      })
+
+    return () => {
+      alive = false
+    }
+  }, [source?.kind, source?.channelId, attempt])
 
   useEffect(() => {
     const onFullscreenChange = () => {
@@ -350,14 +373,50 @@ export function PlayerOverlay({
           ].join(' ')}
         >
           {source?.kind === 'youtube' && source.channelId ? (
-            <iframe
-              key={`${channel.id}-${activeIndex}-${source.channelId}`}
-              src={youtubeEmbed(source.channelId)}
-              title={`${channel.name} en vivo`}
-              allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-              allowFullScreen
-              className="h-full w-full border-0"
-            />
+            youtubeVideoId ? (
+              <iframe
+                key={youtubeVideoId}
+                src={youtubeEmbed(youtubeVideoId)}
+                title={`${channel.name} en vivo`}
+                allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                allowFullScreen
+                className="h-full w-full border-0"
+              />
+            ) : youtubeError ? (
+              <div className="flex h-full flex-col items-center justify-center gap-4 bg-black/80 px-6 text-center">
+                <AlertIcon className="h-8 w-8 text-amber-400" />
+                <div>
+                  <p className="text-sm font-medium text-zinc-100">{youtubeError}</p>
+                  <p className="mt-1 text-xs text-zinc-500">
+                    Podés verlo directamente en el canal oficial de YouTube.
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setAttempt((value) => value + 1)}
+                    className="rounded-lg bg-sky-500 px-3 py-1.5 text-sm font-medium text-black transition hover:bg-sky-400"
+                  >
+                    Reintentar
+                  </button>
+                  {external && (
+                    <a
+                      href={external}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="rounded-lg bg-white/10 px-3 py-1.5 text-sm text-zinc-200 transition hover:bg-white/15"
+                    >
+                      Abrir en YouTube
+                    </a>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/40">
+                <span className="h-8 w-8 animate-spin rounded-full border-2 border-white/20 border-t-sky-400" />
+                <span className="text-xs text-zinc-400">Buscando la señal en vivo…</span>
+              </div>
+            )
           ) : source?.kind === 'hls' ? (
             <>
               <video

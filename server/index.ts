@@ -5,7 +5,7 @@ import { serveStatic } from '@hono/node-server/serve-static'
 import { Hono, type Context } from 'hono'
 import { cors } from 'hono/cors'
 import { categoryLabel, OFFICIAL_SOURCES } from '../shared/official-sources'
-import { resolveYouTubeLive, youtubeHlsEnabled } from './youtube-live'
+import { resolveYouTubeLive, resolveYouTubeVideo, youtubeHlsEnabled } from './youtube-live'
 import type {
   CatalogEntry,
   Channel,
@@ -320,6 +320,27 @@ app.get('/api/channels', (c) =>
 )
 
 app.get('/api/status', (c) => c.json(loadStatus()))
+
+// The legacy `embed/live_stream?channel=` URL no longer plays, so the web
+// player needs the current live video ID to use `/embed/<videoId>`.
+app.get('/api/youtube/:channelId', async (c) => {
+  const channelId = c.req.param('channelId')
+
+  if (!/^UC[\w-]{22}$/.test(channelId)) {
+    return c.json({ error: 'Canal de YouTube inválido' }, 400)
+  }
+
+  const videoId = await resolveYouTubeVideo(channelId)
+  if (!videoId) {
+    return c.json({ error: 'Sin transmisión en vivo' }, 404)
+  }
+
+  return c.json(
+    { channelId, videoId, embedUrl: `https://www.youtube.com/embed/${videoId}` },
+    200,
+    { 'cache-control': 'no-store' },
+  )
+})
 
 app.get('/api/epg', (c) => {
   const epg = loadEpg()
