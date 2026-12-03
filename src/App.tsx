@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { categoryLabel } from '../shared/official-sources'
 import { fetchChannels, fetchEpg, fetchStatus, type ChannelsResponse } from './lib/api'
 import type { Channel, EpgFile, StatusFile } from './lib/types'
@@ -12,6 +12,44 @@ const PlayerOverlay = lazy(() =>
 )
 
 const FAVORITES_KEY = 'canales:favoritos'
+const HISTORY_KEY = 'canales'
+const CHANNEL_PARAM = 'canal'
+const GUIDE_PARAM = 'guia'
+
+type OverlayState =
+  | { overlay: 'player'; channelId: string }
+  | { overlay: 'guide' }
+  | null
+
+function overlayFromState(state: unknown): OverlayState {
+  if (!state || typeof state !== 'object') return null
+  const value = (state as Record<string, unknown>)[HISTORY_KEY]
+  if (!value || typeof value !== 'object') return null
+
+  const candidate = value as Record<string, unknown>
+  if (candidate.overlay === 'player' && typeof candidate.channelId === 'string') {
+    return { overlay: 'player', channelId: candidate.channelId }
+  }
+  if (candidate.overlay === 'guide') return { overlay: 'guide' }
+  return null
+}
+
+function overlayFromUrl(): OverlayState {
+  const params = new URLSearchParams(window.location.search)
+  const channelId = params.get(CHANNEL_PARAM)
+  if (channelId) return { overlay: 'player', channelId }
+  if (params.get(GUIDE_PARAM) === '1') return { overlay: 'guide' }
+  return null
+}
+
+function overlayUrl(overlay: OverlayState): string {
+  const url = new URL(window.location.href)
+  url.searchParams.delete(CHANNEL_PARAM)
+  url.searchParams.delete(GUIDE_PARAM)
+  if (overlay?.overlay === 'player') url.searchParams.set(CHANNEL_PARAM, overlay.channelId)
+  if (overlay?.overlay === 'guide') url.searchParams.set(GUIDE_PARAM, '1')
+  return `${url.pathname}${url.search}${url.hash}`
+}
 
 function normalize(value: string): string {
   return value
@@ -98,6 +136,13 @@ export default function App() {
   const [showGuide, setShowGuide] = useState(false)
   const now = useNow()
 
+  const syncUrl = useCallback((overlay: OverlayState, mode: 'push' | 'replace') => {
+    const state = { [HISTORY_KEY]: overlay }
+    const url = overlayUrl(overlay)
+    if (mode === 'push') window.history.pushState(state, '', url)
+    else window.history.replaceState(state, '', url)
+  }, [])
+
   const load = useCallback(() => {
     setLoading(true)
     setError(null)
@@ -135,6 +180,52 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem(FAVORITES_KEY, JSON.stringify(favorites))
   }, [favorites])
+
+  // Every overlay gets its own history entry so the browser back button closes
+  // it instead of leaving the app. The current entry is always normalized to
+  // the base page first, even when landing on a deep link.
+  const initialized = useRef(false)
+
+  useEffect(() => {
+    if (initialized.current) return
+    initialized.current = true
+
+    const overlay = overlayFromUrl()
+    window.history.replaceState({ [HISTORY_KEY]: null }, '', overlayUrl(null))
+
+    if (!overlay) return
+    if (overlay.overlay === 'player') setSelectedId(overlay.channelId)
+    else setShowGuide(true)
+    syncUrl(overlay, 'push')
+  }, [syncUrl])
+
+  useEffect(() => {
+    const onPopState = (event: PopStateEvent) => {
+      const overlay = overlayFromState(event.state)
+      if (overlay?.overlay === 'player') {
+        setSelectedId(overlay.channelId)
+        setShowGuide(false)
+        return
+      }
+      if (overlay?.overlay === 'guide') {
+        setSelectedId(null)
+        setShowGuide(true)
+        return
+      }
+      setSelectedId(null)
+      setShowGuide(false)
+    }
+
+    window.addEventListener('popstate', onPopState)
+    return () => window.removeEventListener('popstate', onPopState)
+  }, [])
+
+  useEffect(() => {
+    // A stale deep link (?canal=…) should fall back to the catalog.
+    if (!data || !selectedId) return
+    if (data.channels.some((channel) => channel.id === selectedId)) return
+    window.history.back()
+  }, [data, selectedId])
 
   const channels = data?.channels ?? []
   const guides = epg?.channels ?? {}
@@ -179,18 +270,52 @@ export default function App() {
     )
   }, [])
 
-  const closePlayer = useCallback(() => setSelectedId(null), [])
+  const showChannel = useCallback(
+    (id: string, mode: 'push' | 'replace') => {
+      setSelectedId(id)
+      setShowGuide(false)
+      syncUrl({ overlay: 'player', channelId: id }, mode)
+    },
+    [syncUrl],
+  )
+
+  const openChannel = useCallback(
+    (channel: Channel) => showChannel(channel.id, 'push'),
+    [showChannel],
+  )
+
+  const closePlayer = useCallback(() => {
+    if (overlayFromState(window.history.state)) {
+      window.history.back()
+      return
+    }
+    setSelectedId(null)
+  }, [])
+
+  const openGuide = useCallback(() => {
+    setSelectedId(null)
+    setShowGuide(true)
+    syncUrl({ overlay: 'guide' }, 'push')
+  }, [syncUrl])
+
+  const closeGuide = useCallback(() => {
+    if (overlayFromState(window.history.state)?.overlay === 'guide') {
+      window.history.back()
+      return
+    }
+    setShowGuide(false)
+  }, [])
 
   const prevChannel = useCallback(() => {
     if (playable.length === 0) return
     const index = selectedIndex <= 0 ? playable.length : selectedIndex
-    setSelectedId(playable[(index - 1) % playable.length].id)
-  }, [playable, selectedIndex])
+    showChannel(playable[(index - 1) % playable.length].id, 'replace')
+  }, [playable, selectedIndex, showChannel])
 
   const nextChannel = useCallback(() => {
     if (playable.length === 0) return
-    setSelectedId(playable[(selectedIndex + 1) % playable.length].id)
-  }, [playable, selectedIndex])
+    showChannel(playable[(selectedIndex + 1) % playable.length].id, 'replace')
+  }, [playable, selectedIndex, showChannel])
 
   const total = data?.total ?? channels.length
   const available = data?.available ?? channels.filter((channel) => channel.available).length
@@ -224,7 +349,7 @@ export default function App() {
 
           <button
             type="button"
-            onClick={() => setShowGuide(true)}
+            onClick={openGuide}
             className="ml-auto flex shrink-0 items-center gap-1.5 rounded-lg border border-sky-400/30 bg-sky-400/10 px-3 py-2 text-xs font-medium text-sky-300 transition hover:bg-sky-400/20 sm:ml-0"
           >
             <CalendarIcon className="h-4 w-4" />
@@ -368,7 +493,7 @@ export default function App() {
                 status={status?.results[channel.id]}
                 programs={guides[channel.id]}
                 now={now}
-                onPlay={(item: Channel) => setSelectedId(item.id)}
+                onPlay={openChannel}
                 onToggleFavorite={toggleFavorite}
               />
             ))}
@@ -423,11 +548,8 @@ export default function App() {
           now={now}
           generatedAt={epg?.generatedAt}
           timezone={epg?.timezone}
-          onClose={() => setShowGuide(false)}
-          onPlay={(channel) => {
-            setShowGuide(false)
-            setSelectedId(channel.id)
-          }}
+          onClose={closeGuide}
+          onPlay={openChannel}
         />
       )}
     </div>
