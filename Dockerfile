@@ -15,6 +15,9 @@ RUN pnpm build
 # the sync scripts (so `pnpm sync:epg` can run in a one-off container).
 FROM base AS runtime
 ENV NODE_ENV=production
+# ffmpeg is used to transcode MP2 audio to AAC for Android TV/Jellyfin clients
+# that cannot decode the original audio (e.g. El Gourmet).
+RUN apk add --no-cache ffmpeg
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm install --prod --frozen-lockfile && pnpm store prune
 COPY --from=build /app/dist ./dist

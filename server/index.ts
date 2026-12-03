@@ -1,10 +1,13 @@
-import { existsSync, readFileSync, statSync } from 'node:fs'
+import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs'
+import { stat } from 'node:fs/promises'
 import path from 'node:path'
+import { Readable } from 'node:stream'
 import { serve } from '@hono/node-server'
 import { serveStatic } from '@hono/node-server/serve-static'
 import { Hono, type Context } from 'hono'
 import { cors } from 'hono/cors'
 import { categoryLabel, OFFICIAL_SOURCES } from '../shared/official-sources'
+import { TranscodeManager } from './transcode'
 import { resolveYouTubeLive, resolveYouTubeVideo, youtubeHlsEnabled } from './youtube-live'
 import type {
   CatalogEntry,
@@ -303,6 +306,102 @@ async function fetchHlsPlaylist(
   return isPlaylist ? { body, baseUrl: finalUrl } : null
 }
 
+interface ResolvedPlayback {
+  baseUrl: URL
+  body: string
+  headers: ProxyHeaders
+  /** Effective headers for ffmpeg, which are also used for transcoding. */
+  ffmpegHeaders: { referrer: string; userAgent: string }
+}
+
+/**
+ * Tries every source in order (official first) and returns the first HLS
+ * playlist that responds. Used both for direct playback and for the ffmpeg
+ * transcoder, so both paths share the same fallback logic.
+ */
+async function resolveChannelPlayback(
+  channel: Channel,
+): Promise<{ playback?: ResolvedPlayback; error?: string }> {
+  let lastError = ''
+
+  for (const source of channel.sources) {
+    try {
+      let manifestUrl: string | undefined
+
+      if (source.kind === 'hls') {
+        manifestUrl = source.url
+      } else if (source.kind === 'youtube' && source.channelId) {
+        if (!youtubeHlsEnabled()) {
+          lastError = `${source.label}: YouTube HLS deshabilitado con YOUTUBE_HLS=0`
+          continue
+        }
+
+        const live = await resolveYouTubeLive(source.channelId)
+        if (!live) {
+          lastError = `${source.label}: sin transmisión en vivo`
+          continue
+        }
+
+        manifestUrl = live.manifestUrl
+      }
+
+      if (!manifestUrl) continue
+
+      const referrer =
+        source.kind === 'youtube' ? 'https://www.youtube.com/' : source.referrer
+      const headers: ProxyHeaders = referrer ? { referrer } : {}
+      if (source.userAgent) headers.userAgent = source.userAgent
+
+      const playlist = await fetchHlsPlaylist({
+        kind: 'hls',
+        label: source.label,
+        url: manifestUrl,
+        ...headers,
+      })
+      if (!playlist) {
+        lastError = `${source.label}: la fuente no devolvió una playlist HLS`
+        continue
+      }
+
+      return {
+        playback: {
+          baseUrl: playlist.baseUrl,
+          body: playlist.body,
+          headers,
+          ffmpegHeaders: {
+            referrer: headers.referrer ?? `${playlist.baseUrl.origin}/`,
+            userAgent: headers.userAgent ?? UA,
+          },
+        },
+      }
+    } catch (error) {
+      lastError = error instanceof Error ? error.message : 'Error desconocido'
+    }
+  }
+
+  return { error: lastError }
+}
+
+function positiveSeconds(value: string | undefined, fallback: number): number {
+  const parsed = Number(value)
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback
+}
+
+const transcode = new TranscodeManager({
+  resolveInput: async (channel) => {
+    const { playback, error } = await resolveChannelPlayback(channel)
+    if (!playback) throw new Error(error || 'El canal no tiene una fuente reproducible')
+
+    return {
+      manifestUrl: playback.baseUrl.toString(),
+      referrer: playback.ffmpegHeaders.referrer,
+      userAgent: playback.ffmpegHeaders.userAgent,
+    }
+  },
+  idleTimeoutMs: positiveSeconds(process.env.TRANSCODE_IDLE_TIMEOUT_SECONDS, 60) * 1000,
+  ffmpegPath: process.env.FFMPEG_PATH,
+})
+
 const app = new Hono()
 app.use('*', cors())
 
@@ -388,9 +487,10 @@ app.get('/playlist.m3u', (c) => {
 
     const group = channel.categories[0] ? categoryLabel(channel.categories[0]) : 'General'
     const logo = channel.logo ? ` tvg-logo="${m3uAttribute(channel.logo)}"` : ''
+    const audioQuery = transcode.shouldTranscode(channel.id) ? '?audio=aac' : ''
     lines.push(
       `#EXTINF:-1 tvg-id="${m3uAttribute(channel.id)}" tvg-chno="${channelNumber}" tvg-name="${m3uAttribute(channel.name)}"${logo} group-title="${m3uAttribute(group)}",${m3uText(channel.name)}`,
-      `${baseUrl}/live/${encodeURIComponent(channel.id)}/stream.m3u8`,
+      `${baseUrl}/live/${encodeURIComponent(channel.id)}/stream.m3u8${audioQuery}`,
     )
     channelNumber += 1
   }
@@ -463,63 +563,82 @@ app.get('/live/:channelId/stream.m3u8', async (c) => {
     return c.text('El canal no tiene una fuente reproducible', 404)
   }
 
-  let lastError = ''
-
-  // Sources are ordered with the official ones first, so a curated YouTube
-  // live wins over a public restream and a public HLS is the fallback.
-  for (const source of channel.sources) {
-    try {
-      let manifestUrl: string | undefined
-
-      if (source.kind === 'hls') {
-        manifestUrl = source.url
-      } else if (source.kind === 'youtube' && source.channelId) {
-        if (!youtubeHlsEnabled()) {
-          lastError = `${source.label}: YouTube HLS deshabilitado con YOUTUBE_HLS=0`
-          continue
-        }
-
-        const live = await resolveYouTubeLive(source.channelId)
-        if (!live) {
-          lastError = `${source.label}: sin transmisión en vivo`
-          continue
-        }
-
-        manifestUrl = live.manifestUrl
-      }
-
-      if (!manifestUrl) continue
-
-      const referrer =
-        source.kind === 'youtube' ? 'https://www.youtube.com/' : source.referrer
-      const headers: ProxyHeaders = referrer ? { referrer } : {}
-      if (source.userAgent) headers.userAgent = source.userAgent
-
-      const playlist = await fetchHlsPlaylist({
-        kind: 'hls',
-        label: source.label,
-        url: manifestUrl,
-        ...headers,
-      })
-      if (!playlist) {
-        lastError = `${source.label}: la fuente no devolvió una playlist HLS`
-        continue
-      }
-
-      return new Response(rewritePlaylist(playlist.body, playlist.baseUrl, headers), {
-        status: 200,
-        headers: {
-          'content-type': 'application/vnd.apple.mpegurl; charset=utf-8',
-          'access-control-allow-origin': '*',
-          'cache-control': 'no-store',
-        },
-      })
-    } catch (error) {
-      lastError = error instanceof Error ? error.message : 'Error desconocido'
+  if (transcode.shouldTranscode(channelId, c.req.query('audio'))) {
+    if (!hasPlayableSource(channel)) {
+      return c.text('El canal no tiene una fuente reproducible', 404)
     }
+
+    // Start ffmpeg in the background: the player requests the variant right
+    // after this master, and both share the same startup promise.
+    void transcode.ensureSession(channel).catch((error) => {
+      const detail = error instanceof Error ? error.message : 'Error desconocido'
+      console.warn(`[transcode] ${channel.name}: ${detail}`)
+    })
+
+    return c.text(transcode.masterPlaylist(channelId), 200, {
+      'content-type': 'application/vnd.apple.mpegurl; charset=utf-8',
+      'access-control-allow-origin': '*',
+      'cache-control': 'no-store',
+    })
   }
 
-  return c.text(`No se pudo reproducir el canal: ${lastError || 'sin respuesta'}`, 502)
+  const { playback, error } = await resolveChannelPlayback(channel)
+  if (!playback) {
+    return c.text(`No se pudo reproducir el canal: ${error || 'sin respuesta'}`, 502)
+  }
+
+  return new Response(rewritePlaylist(playback.body, playback.baseUrl, playback.headers), {
+    status: 200,
+    headers: {
+      'content-type': 'application/vnd.apple.mpegurl; charset=utf-8',
+      'access-control-allow-origin': '*',
+      'cache-control': 'no-store',
+    },
+  })
+})
+
+app.get('/live/:channelId/transcode/index.m3u8', async (c) => {
+  const channelId = c.req.param('channelId')
+  const channel = channelsById.get(channelId)
+
+  if (!channel) return c.text('Canal no encontrado', 404)
+
+  try {
+    const playlist = await transcode.getPlaylist(channel)
+    return c.text(playlist, 200, {
+      'content-type': 'application/vnd.apple.mpegurl; charset=utf-8',
+      'access-control-allow-origin': '*',
+      'cache-control': 'no-store',
+    })
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : 'Error desconocido'
+    return c.text(`No se pudo transcodificar el canal: ${detail}`, 502)
+  }
+})
+
+app.get('/live/:channelId/transcode/:file', async (c) => {
+  const channelId = c.req.param('channelId')
+  const file = c.req.param('file')
+  const segment = transcode.getSegment(channelId, file)
+
+  if (!segment) return c.text('Segmento no encontrado', 404)
+
+  const info = await stat(segment.filePath).catch(() => null)
+  if (!info || !info.isFile() || info.size === 0) {
+    return c.text('Segmento no encontrado', 404)
+  }
+
+  const body = Readable.toWeb(createReadStream(segment.filePath)) as unknown as ReadableStream
+
+  return new Response(body, {
+    status: 200,
+    headers: {
+      'content-type': segment.contentType,
+      'content-length': String(info.size),
+      'access-control-allow-origin': '*',
+      'cache-control': 'public, max-age=60',
+    },
+  })
 })
 
 const proxyHandler = async (c: Context) => {
@@ -613,9 +732,21 @@ if (process.env.NODE_ENV === 'production' && existsSync(path.join(ROOT, 'dist'))
   app.get('*', serveStatic({ path: './dist/index.html' }))
 }
 
+let shuttingDown = false
+function shutdown(): void {
+  if (shuttingDown) return
+  shuttingDown = true
+  transcode.stopAll()
+  // Give ffmpeg a moment to receive SIGTERM before the process exits.
+  setTimeout(() => process.exit(0), 250)
+}
+process.once('SIGTERM', shutdown)
+process.once('SIGINT', shutdown)
+
 serve({ fetch: app.fetch, port: PORT }, (info) => {
   const youtube = youtubeHlsEnabled() ? 'YouTube HLS activo' : 'YouTube HLS deshabilitado'
+  const audioTranscode = transcode.describeChannels()
   console.log(
-    `API en http://localhost:${info.port} · ${channels.length} canales cargados · ${youtube}`,
+    `API en http://localhost:${info.port} · ${channels.length} canales cargados · ${youtube} · audio AAC: ${audioTranscode}`,
   )
 })

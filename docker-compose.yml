@@ -18,6 +18,11 @@ services:
       PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-}
       # Set to 0 to leave YouTube-only channels out of the M3U/Jellyfin.
       YOUTUBE_HLS: ${YOUTUBE_HLS:-1}
+      # Channels whose audio is transcoded to AAC for Android TV/Jellyfin.
+      # Comma separated; "*" for all, "off" to disable.
+      AUDIO_TRANSCODE_IDS: "${AUDIO_TRANSCODE_IDS:-ElGourmet.ar}"
+      # Stop an idle ffmpeg process after this many seconds.
+      TRANSCODE_IDLE_TIMEOUT_SECONDS: "${TRANSCODE_IDLE_TIMEOUT_SECONDS:-60}"
     volumes:
       # Catalog, EPG and health-check data live on the host so a sync in one
       # container is immediately visible to the web container.

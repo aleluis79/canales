@@ -44,6 +44,8 @@ Jellyfin, Kodi o TiviMate.
   - `/epg.xml` — guía en formato XMLTV
   - `/live/:channelId/stream.m3u8` — stream HLS estable por canal; también
     resuelve los vivos oficiales de YouTube y los reenvía como HLS
+  - `/live/:channelId/stream.m3u8?audio=aac` — variante transcodificada con
+    ffmpeg (video copiado, audio AAC) para clientes que no decodifican MP2
   - `/proxy` — proxy de playlists y segmentos HLS (CORS, `Referer`, reescritura de URIs)
 - **Datos:** `data/catalog.json` y `data/epg.json`, generados por los scripts de sync
 
@@ -73,6 +75,12 @@ usada en la M3U/XMLTV), `EPG_URLS` (URLs XMLTV extra separadas por coma),
 `EPG_DISABLE_MITV=1` para no usar mi.tv y `YOUTUBE_HLS=0` para no extraer los
 vivos de YouTube (en ese caso los canales que sólo tienen YouTube quedan fuera
 de la M3U).
+
+Para la transcodificación de audio: `AUDIO_TRANSCODE_IDS` (ids separados por
+coma, `*` para todos o `off` para desactivar; default `ElGourmet.ar`),
+`TRANSCODE_IDLE_TIMEOUT_SECONDS` (default `60`) y `FFMPEG_PATH` (default
+`ffmpeg`). Hace falta tener `ffmpeg` instalado si corrés la app sin Docker; la
+imagen de Docker ya lo incluye.
 
 ## Guía de programación (EPG)
 
@@ -108,6 +116,51 @@ que abre una grilla de 12 horas con filtros y navegación por franjas.
 
 La misma guía se exporta como XMLTV en `/epg.xml`, y la lista de canales como
 M3U en `/playlist.m3u`, para usarla desde Jellyfin, Kodi o TiviMate.
+
+## Transcodificación de audio
+
+Algunos canales usan audio MPEG-1 Layer II (MP2). Los navegadores y Jellyfin en
+PC/celular lo decodifican por software, pero muchos Android TV/ExoPlayer no: el
+canal se ve pero queda sin sonido. El caso típico es **El Gourmet**
+(`iptv.bitred.cl`), que publica H.264 + MP2.
+
+Para esos canales, Canales copia el video y reencodea sólo el audio a AAC con
+ffmpeg. La lista por defecto es `ElGourmet.ar` y se cambia con
+`AUDIO_TRANSCODE_IDS`:
+
+```bash
+AUDIO_TRANSCODE_IDS=ElGourmet.ar,OtroCanal.ar   # lista explícita
+AUDIO_TRANSCODE_IDS='*'                         # todos (consume CPU)
+AUDIO_TRANSCODE_IDS=off                         # desactivar
+```
+
+La M3U agrega `?audio=aac` a los canales de la lista, así Jellyfin/Kodi/TiviMate
+piden la variante transcodificada sin configuración extra. También se puede
+forzar o desactivar por URL:
+
+```
+/live/ElGourmet.ar/stream.m3u8?audio=aac   # transcode
+/live/ElGourmet.ar/stream.m3u8?audio=copy  # original
+```
+
+La web sigue reproduciendo la fuente original (MP2); la transcodificación se
+aplica a la M3U y a cualquier cliente que pida `?audio=aac`.
+
+Para comprobar el resultado:
+
+```bash
+ffprobe -v error -select_streams a:0 \
+  -show_entries stream=codec_name,channels,sample_rate -of default=nw=1 \
+  'http://localhost:8787/live/ElGourmet.ar/stream.m3u8?audio=aac'
+# codec_name=aac
+# sample_rate=48000
+# channels=2
+```
+
+El proceso copia el video (`-c:v copy`), pasa el audio a AAC 128 kbps estéreo,
+genera segmentos HLS de 4 s y se detiene solo después de
+`TRANSCODE_IDLE_TIMEOUT_SECONDS` sin pedidos. Necesita `ffmpeg` en el `PATH`
+(la imagen Docker lo instala); con `FFMPEG_PATH` se puede indicar otra ruta.
 
 ## Docker
 
@@ -178,9 +231,17 @@ de Jellyfin.
    mapeo automático debería cubrir la mayoría.
 6. En la Android TV abrí Jellyfin → **Live TV**.
 
-Si agregaste canales o cambiaste la configuración de YouTube, refrescá el tuner
-M3U en Jellyfin (o volvé a guardar la configuración) para que vuelva a leer la
-lista.
+Si agregaste canales, cambiaste la configuración de YouTube o la lista de
+`AUDIO_TRANSCODE_IDS`, refrescá el tuner M3U en Jellyfin (o volvé a guardar la
+configuración) para que vuelva a leer la lista.
+
+Si un canal se ve pero no tiene sonido en la Android TV, casi siempre es audio
+MP2. Los canales de `AUDIO_TRANSCODE_IDS` (por defecto El Gourmet) ya salen en
+la M3U con `?audio=aac`, así que Jellyfin recibe AAC. Si usás una M3U propia,
+agregá ese parámetro a mano. Como alternativa, en la app de Jellyfin de la TV
+podés desmarcar **Transmisión directa de televisión en vivo** y activar
+**Preferir FFmpeg para reproducir audio** (Reproducción → Preferencias
+avanzadas).
 
 Notas para Docker:
 
@@ -292,6 +353,9 @@ estado. Se puede programar con cron:
   (como Telefe Noticias), se reproduce el HLS extraído y proxeado. En Jellyfin
   también se usa ese HLS, que puede fallar si YouTube cambia su API o si el canal
   no está transmitiendo.
+- **Transcodificación de audio:** usa CPU y ffmpeg. Copia el video; si un canal
+  usa un codec de video que no entra en MPEG-TS, la variante transcodificada
+  falla. ffmpeg se detiene tras `TRANSCODE_IDLE_TIMEOUT_SECONDS` sin pedidos.
 - **Proxy:** pensado para uso personal/local. Si lo exponés a internet, agregá
   autenticación y rate limiting.
 
