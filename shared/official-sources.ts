@@ -95,6 +95,41 @@ export const OFFICIAL_SOURCES: Record<string, PlaybackSource[]> = {
       channelId: 'UCba3hpU7EFBSk817y9qZkiA',
     },
   ],
+  'CNNenEspanol.us': [
+    {
+      kind: 'youtube',
+      label: 'YouTube oficial · CNN en Español',
+      channelId: 'UC_lEiu6917IJz03TnntWUaQ',
+    },
+  ],
+  'Infobae.ar': [
+    {
+      kind: 'youtube',
+      label: 'YouTube oficial · Infobae',
+      channelId: 'UCvsU0EGXN7Su7MfNqcTGNHg',
+    },
+  ],
+  'DWEspanol.de': [
+    {
+      kind: 'youtube',
+      label: 'YouTube oficial · DW Español',
+      channelId: 'UCT4Jg8h03dD0iN3Pb5L0PMA',
+    },
+  ],
+  'CanalRural.ar': [
+    {
+      kind: 'youtube',
+      label: 'YouTube oficial · Canal Rural',
+      channelId: 'UCPumJ2ayrr-JDsA9JDCUDDQ',
+    },
+  ],
+  'QuieroMusicaenmiIdioma.ar': [
+    {
+      kind: 'youtube',
+      label: 'YouTube oficial · Quiero Música TV',
+      channelId: 'UC_-fqnv3Rp8k9VJ06_aDIHg',
+    },
+  ],
 }
 
 /** Nice display names for channels whose iptv-org name lacks accents. */
@@ -103,6 +138,7 @@ export const DISPLAY_NAMES: Record<string, string> = {
   'CanaldelaCiudad.ar': 'Canal de la Ciudad',
   'CronicaTV.ar': 'Crónica TV',
   'TelevisionPublica.ar': 'TV Pública',
+  'QuieroMusicaenmiIdioma.ar': 'Quiero Música TV',
   // Cine latino
   'PlutoTVCineAccion.us': 'Pluto TV Cine Acción',
   'PlutoTVCineClasico.us': 'Pluto TV Cine Clásico',
@@ -174,6 +210,27 @@ export const CUSTOM_CHANNELS: CatalogEntry[] = [
     logo: 'https://yt3.googleusercontent.com/k9aRM8272xuCmMRcrXKVpoa1lmDIIFFx2OUc6X7l_SoAnfdChpW6v5ypj6xQsp_GaKK5tiWlbw=s900-c-k-c0x00ffffff-no-rj',
     categories: ['news'],
     country: 'AR',
+  },
+  {
+    id: 'CNNenEspanol.us',
+    name: 'CNN en Español',
+    logo: 'https://yt3.googleusercontent.com/qJilPlEd7fVYRubTX0mCPq1zIi9ackBZX3klGEXycg4juHDFAsV7Xc2D_pY43Jii-vUM-d7Ycw=s900-c-k-c0x00ffffff-no-rj',
+    categories: ['news'],
+    country: 'US',
+  },
+  {
+    id: 'Infobae.ar',
+    name: 'Infobae',
+    logo: 'https://yt3.googleusercontent.com/jrtueI09bFVBJSpts6FF3W3OzpcX8jfj9yijiKOB0NUmy2AMOdmxQp8oxr7_EEXANq-MzRxue_sjmsg=s900-c-k-c0x00ffffff-no-rj',
+    categories: ['news'],
+    country: 'AR',
+  },
+  {
+    id: 'DWEspanol.de',
+    name: 'DW Español',
+    logo: 'https://yt3.googleusercontent.com/TOHGshxAMW2Meq-N9EWB3T71en-ziaWoiFYWcjrhxQpOW4Wog3HwrAjDZIeCvj1q9VLPt_YsCA=s900-c-k-c0x00ffffff-no-rj',
+    categories: ['news'],
+    country: 'DE',
   },
 ]
 

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T13:48:31.327Z",
+  "generatedAt": "2026-12-03T21:25:57.639Z",
   "source": "https://github.com/iptv-org/iptv",
   "channels": [
     {
@@ -44,7 +44,13 @@
         "news"
       ],
       "country": "AR",
-      "streams": []
+      "streams": [
+        {
+          "url": "https://g5.vxral-slo.transport.edge-access.net/a12/ngrp:a24-100056_all/playlist.m3u8?sense=true",
+          "quality": "720p",
+          "userAgent": "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, como Gecko) Chrome/112.0.0.0 Mobile Safari/537.36"
+        }
+      ]
     },
     {
       "id": "ABTVBariloche.ar",
@@ -520,7 +526,13 @@
       "logo": "https://i.imgur.com/PaQH5JM.png",
       "categories": [],
       "country": "AR",
-      "streams": []
+      "streams": [
+        {
+          "url": "https://stmvideo3.livecastv.com/canal20/canal20/playlist.m3u8",
+          "quality": "1080p",
+          "referrer": "https://www.canal20villamaria.com.ar/"
+        }
+      ]
     },
     {
       "id": "Canal21TV.ar",
@@ -662,7 +674,12 @@
       "logo": "https://i.imgur.com/qB6I274.png",
       "categories": [],
       "country": "AR",
-      "streams": []
+      "streams": [
+        {
+          "url": "https://5cd577a3dd8ec.streamlock.net/CANAL4/smil:CANAL4.smil/playlist.m3u8",
+          "quality": "1080p"
+        }
+      ]
     },
     {
       "id": "Canal4Posadas.ar",
@@ -807,12 +824,7 @@
         "general"
       ],
       "country": "AR",
-      "streams": [
-        {
-          "url": "https://stream.arcast.com.ar/c7nq/ngrp:c7nq_all/playlist.m3u8",
-          "quality": "1080p"
-        }
-      ]
+      "streams": []
     },
     {
       "id": "Canal7Salta.ar",
@@ -1058,6 +1070,15 @@
       ]
     },
     {
+      "id": "CanalRural.ar",
+      "name": "Canal Rural",
+      "logo": "https://i.imgur.com/NgIBbPX.png",
+      "categories": [
+        "outdoor"
+      ],
+      "country": "AR"
+    },
+    {
       "id": "CanalSantaMaria.ar",
       "name": "Canal Santa Maria",
       "logo": "https://www.canalsantamaria.com.ar/images/santamaria_logo.jpg",
@@ -1261,6 +1282,15 @@
       ]
     },
     {
+      "id": "CNNenEspanol.us",
+      "name": "CNN en Español",
+      "logo": "https://yt3.googleusercontent.com/qJilPlEd7fVYRubTX0mCPq1zIi9ackBZX3klGEXycg4juHDFAsV7Xc2D_pY43Jii-vUM-d7Ycw=s900-c-k-c0x00ffffff-no-rj",
+      "categories": [
+        "news"
+      ],
+      "country": "US"
+    },
+    {
       "id": "CorreaRadiovision.ar",
       "name": "Correa Radiovision",
       "logo": "https://i.imgur.com/bNCGzjf.jpeg",
@@ -1302,6 +1332,9 @@
       "streams": [
         {
           "url": "https://tv.mediacp.eu:19360/cosmos/cosmos.m3u8"
+        },
+        {
+          "url": "https://canaletaplus.com:3922/live/cosmoslive.m3u8"
         }
       ]
     },
@@ -1387,6 +1420,15 @@
           "url": "http://tr.live.clarovtrcdn.vtrplay.com/disneyjrhdchi/vxfmt=dp/playlist.m3u8?device_profile=STB_HLS_VCAS_LIVE_HD"
         }
       ]
+    },
+    {
+      "id": "DWEspanol.de",
+      "name": "DW Español",
+      "logo": "https://yt3.googleusercontent.com/TOHGshxAMW2Meq-N9EWB3T71en-ziaWoiFYWcjrhxQpOW4Wog3HwrAjDZIeCvj1q9VLPt_YsCA=s900-c-k-c0x00ffffff-no-rj",
+      "categories": [
+        "news"
+      ],
+      "country": "DE"
     },
     {
       "id": "E40.py",
@@ -1519,12 +1561,7 @@
         "music"
       ],
       "country": "PY",
-      "streams": [
-        {
-          "url": "https://stream.farra.com.py/live/farra_low.m3u8",
-          "quality": "576p"
-        }
-      ]
+      "streams": []
     },
     {
       "id": "FIFAPlus.uk",
@@ -1618,6 +1655,15 @@
           "url": "https://jmp2.uk/plu-620ff0a01f9e8700076c6f9d.m3u8"
         }
       ]
+    },
+    {
+      "id": "Infobae.ar",
+      "name": "Infobae",
+      "logo": "https://yt3.googleusercontent.com/jrtueI09bFVBJSpts6FF3W3OzpcX8jfj9yijiKOB0NUmy2AMOdmxQp8oxr7_EEXANq-MzRxue_sjmsg=s900-c-k-c0x00ffffff-no-rj",
+      "categories": [
+        "news"
+      ],
+      "country": "AR"
     },
     {
       "id": "Investiga.us",
@@ -2685,7 +2731,7 @@
     },
     {
       "id": "QuieroMusicaenmiIdioma.ar",
-      "name": "Quiero Musica en mi Idioma",
+      "name": "Quiero Música TV",
       "logo": "https://i.imgur.com/RO9Dz3X.png",
       "categories": [
         "music"
@@ -3227,6 +3273,10 @@
         {
           "url": "https://live-evg11.tv360.bitel.com.pe/bitel/turbomixSRT/playlist.m3u8",
           "quality": "720p"
+        },
+        {
+          "url": "https://7.innovatestream.pe:19360/turbomixoficial/turbomixoficial.m3u8",
+          "quality": "360p"
         }
       ]
     },
@@ -3289,7 +3339,12 @@
         "general"
       ],
       "country": "AR",
-      "streams": []
+      "streams": [
+        {
+          "url": "https://ca.centaurychile.com:2443/hls/mediospublicos.m3u8",
+          "quality": "720p"
+        }
+      ]
     },
     {
       "id": "TVSolidaria.ar",

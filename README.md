@@ -294,6 +294,11 @@ Están curadas a mano en `shared/official-sources.ts`, indexadas por `tvg-id`:
 | TN, C5N, Crónica TV, A24, Canal 26 | YouTube oficial |
 | Canal de la Ciudad | YouTube oficial |
 | LN+ | YouTube oficial |
+| CNN en Español | YouTube oficial |
+| Infobae | YouTube oficial |
+| DW Español | YouTube oficial |
+| Canal Rural | YouTube oficial |
+| Quiero Música TV | YouTube oficial |
 
 Para agregar un canal, sumá su entrada en `OFFICIAL_SOURCES` y volvé a correr
 `pnpm sync:catalog` si hace falta que aparezca en el catálogo.
