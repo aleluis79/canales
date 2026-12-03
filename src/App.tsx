@@ -5,7 +5,7 @@ import type { Channel, EpgFile, StatusFile } from './lib/types'
 import { useNow } from './lib/useNow'
 import { ChannelCard } from './components/ChannelCard'
 import { GuideOverlay } from './components/GuideOverlay'
-import { CalendarIcon, SearchIcon, StarIcon, TvIcon } from './components/icons'
+import { CalendarIcon, CloseIcon, SearchIcon, StarIcon, TvIcon } from './components/icons'
 
 const PlayerOverlay = lazy(() =>
   import('./components/PlayerOverlay').then((module) => ({ default: module.PlayerOverlay })),
@@ -86,10 +86,24 @@ function SearchField({
         type="search"
         value={value}
         onChange={(event) => onChange(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key === 'Escape') onChange('')
+        }}
         placeholder="Buscar canal…"
         aria-label="Buscar canal"
-        className="w-full rounded-lg border border-white/10 bg-white/[0.04] py-2 pl-9 pr-3 text-sm text-zinc-100 placeholder:text-zinc-500 transition focus:border-sky-400/50 focus:bg-white/[0.06] focus:outline-none"
+        className="w-full rounded-lg border border-white/10 bg-white/[0.04] py-2 pl-9 pr-9 text-sm text-zinc-100 placeholder:text-zinc-500 transition focus:border-sky-400/50 focus:bg-white/[0.06] focus:outline-none"
       />
+      {value && (
+        <button
+          type="button"
+          onClick={() => onChange('')}
+          aria-label="Limpiar búsqueda"
+          title="Limpiar búsqueda"
+          className="absolute right-2 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-md text-zinc-500 transition hover:bg-white/10 hover:text-zinc-200"
+        >
+          <CloseIcon className="h-3.5 w-3.5" />
+        </button>
+      )}
     </div>
   )
 }
